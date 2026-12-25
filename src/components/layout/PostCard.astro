@@ -6,6 +6,8 @@ import CoverImage from "@/components/common/CoverImage.astro";
 import PostMetadata from "@/components/layout/PostMeta.astro";
 import PostStats from "@/components/layout/PostStats.astro";
 import { siteConfig } from "@/config";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
 import { getFileDirFromPath, getTagUrl } from "@/utils/url-utils";
 
@@ -23,6 +25,8 @@ interface Props {
 	draft: boolean;
 	pinned?: boolean;
 	password?: boolean;
+	seriesName?: string;
+	seriesCount?: number;
 	style: string;
 	loading?: "lazy" | "eager";
 }
@@ -37,6 +41,8 @@ const {
 	description,
 	pinned,
 	password,
+	seriesName,
+	seriesCount,
 	style,
 	loading = "lazy",
 } = Astro.props;
@@ -139,6 +145,14 @@ const minutes = remarkPluginFrontmatter.minutes;
             name="material-symbols:lock-outline"
             class="inline text-2xl align-middle -translate-y-px"
           />
+        )
+      }
+      {
+        seriesName && seriesCount && seriesCount > 1 && (
+          <span class="inline-flex items-center gap-1 ml-2 px-2 py-0.5 rounded-md align-middle -translate-y-0.5 text-xs font-medium bg-(--enter-btn-bg) text-(--primary)">
+            <Icon name="material-symbols:layers" class="text-sm" />
+            {seriesCount} {i18n(I18nKey.postsCount)}
+          </span>
         )
       }
     </a>

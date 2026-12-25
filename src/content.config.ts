@@ -23,6 +23,7 @@ type PostData = {
 	passwordHint: string;
 	series: string;
 	seriesOrder?: number;
+	hideInHome: boolean;
 	prevTitle: string;
 	prevSlug: string;
 	nextTitle: string;
@@ -81,6 +82,7 @@ const postsCollection: ContentCollection<PostData> = defineCollection({
 		passwordHint: z.string().optional().default(""),
 		series: z.string().optional().default(""),
 		seriesOrder: z.number().optional(),
+		hideInHome: z.boolean().optional().default(false),
 
 		/* For internal use */
 		prevTitle: z.string().default(""),

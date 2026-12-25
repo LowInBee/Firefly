@@ -198,6 +198,27 @@ const jsonLd = {
 
 const relatedPosts = await getRelatedPosts(entry, 5);
 const seriesData = await getSeriesPosts(entry);
+
+// 系列内文章的上下篇导航优先按章节顺序切换（而非按日期混入无关博文）
+const prevChapter =
+	seriesData && seriesData.currentIndex > 0
+		? seriesData.posts[seriesData.currentIndex - 1]
+		: null;
+const nextChapter =
+	seriesData &&
+	seriesData.currentIndex >= 0 &&
+	seriesData.currentIndex < seriesData.posts.length - 1
+		? seriesData.posts[seriesData.currentIndex + 1]
+		: null;
+
+const navLeftSlug = seriesData ? prevChapter?.id : entry.data.nextSlug;
+const navLeftTitle = seriesData
+	? prevChapter?.data.title || i18n(I18nKey.home)
+	: entry.data.nextTitle || i18n(I18nKey.home);
+const navRightSlug = seriesData ? nextChapter?.id : entry.data.prevSlug;
+const navRightTitle = seriesData
+	? nextChapter?.data.title || i18n(I18nKey.home)
+	: entry.data.prevTitle || i18n(I18nKey.home);
 ---
 
 <MainGridLayout
@@ -406,6 +427,7 @@ const seriesData = await getSeriesPosts(entry);
             seriesName={seriesData.seriesName}
             posts={seriesData.posts}
             currentPostId={entry.id}
+            defaultOpen={seriesData.currentIndex === 0}
           />
         )
       }
@@ -686,7 +708,7 @@ const seriesData = await getSeriesPosts(entry);
         class="flex flex-col md:flex-row justify-between mb-4 gap-4 overflow-hidden w-full"
       >
     <a
-      href={entry.data.nextSlug ? getPostUrlBySlug(entry.data.nextSlug) : url("/")}
+      href={navLeftSlug ? getPostUrlBySlug(navLeftSlug) : url("/")}
       class="w-full font-bold overflow-hidden active:scale-95"
     >
       <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-start! gap-4">
@@ -695,18 +717,18 @@ const seriesData = await getSeriesPosts(entry);
           class="text-[2rem] text-(--primary)"
         />
         <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-black/75 dark:text-white/75">
-          {entry.data.nextTitle || i18n(I18nKey.home)}
+          {navLeftTitle}
         </div>
       </div>
     </a>
 
     <a
-      href={entry.data.prevSlug ? getPostUrlBySlug(entry.data.prevSlug) : url("/")}
+      href={navRightSlug ? getPostUrlBySlug(navRightSlug) : url("/")}
       class="w-full font-bold overflow-hidden active:scale-95"
     >
       <div class="btn-card rounded-2xl w-full h-15 max-w-full px-4 flex items-center justify-end! gap-4">
         <div class="overflow-hidden transition text-ellipsis whitespace-nowrap max-w-[calc(100%-3rem)] text-black/75 dark:text-white/75">
-          {entry.data.prevTitle || i18n(I18nKey.home)}
+          {navRightTitle}
         </div>
         <Icon
           name="material-symbols:chevron-right-rounded"

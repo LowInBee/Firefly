@@ -9,17 +9,27 @@ interface Props {
 	seriesName: string;
 	posts: PostForList[];
 	currentPostId?: string;
+	defaultOpen?: boolean;
 }
 
-const { seriesName, posts, currentPostId } = Astro.props;
+const { seriesName, posts, currentPostId, defaultOpen = false } = Astro.props;
+const currentIndex = currentPostId
+	? posts.findIndex((p) => p.id === currentPostId)
+	: -1;
 ---
 
 {
   posts.length > 0 && (
-    <div class="series-nav my-3 rounded-xl border border-(--primary)/25 overflow-hidden" data-pagefind-ignore>
+    <div
+      class:list={[
+        "series-nav my-3 rounded-xl border border-(--primary)/25 overflow-hidden",
+        defaultOpen && "is-expanded",
+      ]}
+      data-pagefind-ignore
+    >
       <button
         type="button"
-        aria-expanded="false"
+        aria-expanded={defaultOpen}
         class="series-nav-toggle flex w-full items-center gap-2 px-3 py-1.5 rounded-lg bg-(--btn-plain-bg-hover) group cursor-pointer select-none text-left"
       >
         <Icon name="material-symbols:format-list-bulleted" aria-hidden="true" class="shrink-0 text-lg text-(--primary)" />
@@ -27,7 +37,7 @@ const { seriesName, posts, currentPostId } = Astro.props;
           {i18n(I18nKey.seriesPartOf)}：{seriesName}
         </span>
         <span class="ml-auto shrink-0 text-xs px-2 py-0.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content) transition">
-          {posts.length}
+          {currentIndex >= 0 ? `${currentIndex + 1} / ${posts.length}` : posts.length}
         </span>
         <Icon
           name="material-symbols:keyboard-arrow-down-rounded"
@@ -36,7 +46,11 @@ const { seriesName, posts, currentPostId } = Astro.props;
         />
       </button>
 
-      <div class="series-nav-content overflow-hidden max-h-0 transition-[max-height,opacity] duration-300 ease-in-out">
+      <div
+        class="series-nav-content overflow-hidden max-h-0 transition-[max-height,opacity] duration-300 ease-in-out"
+        data-open={String(defaultOpen)}
+        style={defaultOpen ? "max-height: none;" : undefined}
+      >
         <ol class="flex flex-col mt-1">
           {posts.map((post, idx) => {
             const part = i18n(I18nKey.seriesPart).replace("{n}", String(idx + 1));
@@ -115,11 +129,17 @@ const { seriesName, posts, currentPostId } = Astro.props;
     var next = !isOpen;
     btn.setAttribute('aria-expanded', String(next));
     content.setAttribute('data-open', String(next));
-    content.style.maxHeight = next ? content.scrollHeight + 'px' : '0px';
 
     if (next) {
+      content.style.maxHeight = content.scrollHeight + 'px';
       box.classList.add('is-expanded');
     } else {
+      if (content.style.maxHeight === 'none') {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        // 触发重排，确保从当前实际高度平滑收起
+        content.offsetHeight;
+      }
+      content.style.maxHeight = '0px';
       // 收起动画走完后再恢复圆角（与 max-height 过渡时长一致）
       setTimeout(function () {
         if (box && btn.getAttribute('aria-expanded') !== 'true') {

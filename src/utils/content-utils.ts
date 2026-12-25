@@ -36,6 +36,11 @@ export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
 
 	return sorted;
 }
+export async function getHomePosts(): Promise<CollectionEntry<"posts">[]> {
+	const sorted = await getSortedPosts();
+	return sorted.filter((post) => !post.data.hideInHome);
+}
+
 export type PostForList = {
 	id: string;
 	data: CollectionEntry<"posts">["data"];
