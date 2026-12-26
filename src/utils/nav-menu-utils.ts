@@ -19,7 +19,10 @@ export function resolveNavMenuLinks(): NavBarLink[] {
 		const filteredChildren = link.children.filter(isPageEnabled);
 
 		if (filteredChildren.length === 0) return null;
-		if (filteredChildren.length === 1) return filteredChildren[0];
+		// 仅在多子项被 pageKey 过滤到只剩 1 项时才扁平化，避免把刻意配置的单项下拉菜单（如「小游戏」）拆开
+		if (filteredChildren.length === 1 && link.children.length > 1) {
+			return filteredChildren[0];
+		}
 		return { ...link, children: filteredChildren };
 	}
 
