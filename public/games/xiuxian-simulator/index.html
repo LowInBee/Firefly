@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问山志 · 修仙模拟器</title>
+<style>
+:root{
+  --paper:#efe9da;
+  --card:#faf6ea;
+  --card-2:#f4eedd;
+  --ink:#1e3530;
+  --ink-soft:#566a63;
+  --jade:#1f584d;
+  --jade-hi:#2f7d6e;
+  --jade-pale:#ddebe5;
+  --red:#a93c28;
+  --red-soft:#f7e4df;
+  --gold:#b8842d;
+  --gold-soft:#f8eed8;
+  --line:#d5ccb7;
+  --line-dark:#b8ae96;
+  --shadow:0 8px 28px rgba(26,46,41,.09);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 18% 0%,#f7f3e7 0%,var(--paper) 60%,#e3dcc9 100%);
+  color:var(--ink);
+  font:15px/1.62 "Songti SC","Noto Serif SC","STSong",Georgia,serif;
+  min-height:100vh;
+}
+.sans{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:16px 18px 28px}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.seal{
+  width:36px;height:36px;border-radius:6px;
+  background:linear-gradient(145deg,#bf4832,#8d2c1b);
+  color:#fff6e2;display:grid;place-items:center;
+  font-weight:700;font-size:19px;letter-spacing:0;
+  box-shadow:0 3px 10px rgba(169,60,40,.35),inset 0 0 0 1.5px rgba(255,240,210,.35);
+}
+.brand h1{margin:0;font-size:25px;letter-spacing:.14em;line-height:1.1}
+.brand small{display:block;font-size:12px;color:var(--ink-soft);letter-spacing:.18em}
+.head-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+button{
+  font:inherit;color:inherit;cursor:pointer;
+  border:1px solid var(--line-dark);background:var(--card);
+  padding:7px 13px;border-radius:6px;transition:.16s;
+}
+button:hover:not(:disabled){background:var(--jade);color:#fbf6e8;border-color:var(--jade);transform:translateY(-1px)}
+button:disabled{opacity:.44;cursor:not-allowed}
+button.primary{background:linear-gradient(135deg,var(--jade-hi),var(--jade));color:#fff9ec;border-color:var(--jade);box-shadow:0 4px 12px rgba(31,88,77,.24)}
+button.primary:hover:not(:disabled){filter:brightness(1.08)}
+button.gold-btn{background:linear-gradient(135deg,#cf993e,#a56f1e);color:#fff9eb;border-color:#9b6719}
+button.danger-btn{background:var(--red-soft);color:var(--red);border-color:#d89c90}
+button.danger-btn:hover:not(:disabled){background:var(--red);color:#fff;border-color:var(--red)}
+
+/* Hero Living Canvas */
+.hero-card{
+  position:relative;border-radius:12px 12px 0 0;overflow:hidden;
+  border:1px solid var(--line);border-bottom:none;
+  background:#efe8d6;box-shadow:var(--shadow);min-height:232px;
+}
+canvas#landscape{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-inner{
+  position:relative;z-index:2;
+  width:min(490px,100%);padding:20px 24px;
+  background:linear-gradient(90deg,rgba(250,246,234,.95) 0%,rgba(250,246,234,.88) 72%,rgba(250,246,234,0) 100%);
+}
+.hero-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--red);font-weight:600}
+.tag-pill{
+  font-size:11.5px;padding:1px 8px;border-radius:99px;
+  background:rgba(31,88,77,.1);border:1px solid rgba(31,88,77,.25);color:var(--jade);
+  font-family:"PingFang SC",system-ui,sans-serif;font-weight:600;
+}
+.tag-pill.gold{background:var(--gold-soft);border-color:rgba(184,132,45,.38);color:#8f6015}
+.tag-pill.red{background:var(--red-soft);border-color:rgba(169,60,40,.35);color:var(--red)}
+.realm-title{display:flex;align-items:baseline;gap:10px;margin:4px 0 10px;flex-wrap:wrap}
+.realm-title h2{margin:0;font-size:32px;letter-spacing:.1em;color:var(--ink)}
+.realm-sub{font-size:15px;color:var(--jade-hi);font-weight:600}
+
+.bars{max-width:370px;display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-bottom:2px}
+.bar-row b{color:var(--ink)}
+.bar-track{height:8px;border-radius:99px;background:rgba(30,53,48,.12);overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;transition:width .28s ease}
+.hero-stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:11px;font-size:13px;color:var(--ink-soft)}
+.hero-stats b{color:var(--ink)}
+
+/* Resource Ribbon */
+.ribbon{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;
+  background:linear-gradient(90deg,#1a3a34,#244d44,#1a3a34);
+  color:#f7edd2;padding:11px 22px;border-radius:0 0 12px 12px;
+  box-shadow:var(--shadow);font-size:13.5px;
+}
+.ribbon span{display:flex;align-items:center;gap:5px}
+.ribbon b{color:#ffe19c;font-weight:600}
+
+/* Main Grid */
+.layout{display:grid;grid-template-columns:1.85fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:18px;box-shadow:var(--shadow);
+}
+nav.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
+nav.tabs button{padding:9px 4px;font-weight:600;border-color:var(--line);background:var(--card-2)}
+nav.tabs button.active{background:var(--jade);color:#fff9ea;border-color:var(--jade);box-shadow:0 3px 10px rgba(31,88,77,.25)}
+
+.season-tip{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:9px 13px;border-radius:8px;background:var(--jade-pale);border:1px solid rgba(31,88,77,.2);
+  color:var(--jade);font-size:13px;margin-bottom:13px;
+}
+
+.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.act-card{
+  text-align:left;padding:13px 14px;border-radius:8px;min-height:88px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:4px;
+  border:1px solid var(--line-dark);background:linear-gradient(180deg,#fdfbf4,#f5efe0);
+}
+.act-card:hover:not(:disabled){background:linear-gradient(135deg,#215a4f,#174038);color:#fffaf0;border-color:var(--jade)}
+.act-card:hover:not(:disabled) small,.act-card:hover:not(:disabled) .cost{color:#d8f0e8}
+.act-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15.5px;font-weight:700}
+.act-card small{font-family:"PingFang SC",system-ui,sans-serif;font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+.cost{font-size:11.5px;color:var(--gold);font-family:"PingFang SC",system-ui,sans-serif;font-weight:600}
+
+.breakthrough-box{
+  margin-top:12px;padding:13px 15px;border-radius:9px;
+  background:linear-gradient(135deg,#fbf2de,#f2e3c2);
+  border:1px solid #d9b56c;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+
+/* Herb Garden */
+.garden-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}
+.plot-card{
+  padding:11px;border-radius:8px;border:1px dashed var(--line-dark);background:var(--card-2);
+  display:flex;flex-direction:column;gap:6px;font-size:12.5px;
+}
+.plot-card.ready{border-style:solid;border-color:var(--jade-hi);background:#e6f3ec}
+.plot-card b{font-size:14px;color:var(--ink)}
+.plot-card button{padding:5px 8px;font-size:12px}
+
+/* Region Cards */
+.region-list{display:flex;flex-direction:column;gap:10px}
+.region-card{
+  padding:13px 15px;border-radius:9px;border:1px solid var(--line);
+  background:linear-gradient(180deg,#fdfbf4,#f4eee0);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.region-card.locked{opacity:.55;filter:grayscale(.4)}
+.region-info{flex:1;min-width:210px}
+.region-info b{font-size:16px}
+.region-info p{margin:3px 0 0;font-size:12.5px;color:var(--ink-soft);font-family:"PingFang SC",system-ui,sans-serif}
+.region-btns{display:flex;gap:7px;flex-wrap:wrap}
+
+/* Skill & Artifact chips */
+.sub-title{margin:14px 0 8px;font-size:14px;font-weight:700;color:var(--jade);display:flex;align-items:center;gap:6px}
+.sub-title::before{content:"❖";color:var(--gold)}
+.equip-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.item-card{
+  padding:11px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card-2);
+  display:flex;flex-direction:column;justify-content:space-between;gap:6px;
+}
+.item-card.equipped{border-color:var(--jade-hi);background:#e8f4ee;box-shadow:inset 0 0 0 1px rgba(47,125,110,.25)}
+.item-card small{font-family:"PingFang SC",system-ui,sans-serif;font-size:12px;color:var(--ink-soft)}
+.item-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px}
+
+/* Chronicle & Profile Sidebar */
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.profile-box{font-size:13px}
+.trait-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chronicle{max-height:470px;overflow-y:auto;padding-right:4px}
+.log-item{
+  padding:8px 0;border-top:1px solid #e4decb;font-size:13.5px;
+  display:flex;gap:8px;align-items:flex-start;
+}
+.log-item:first-child{border-top:none}
+.log-tag{
+  flex-shrink:0;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-top:3px;
+  font-family:"PingFang SC",system-ui,sans-serif;font-weight:600;
+  background:#e7e2d1;color:var(--ink-soft);
+}
+.log-tag.good{background:#ddf0e7;color:var(--jade)}
+.log-tag.event{background:#f7ebd2;color:#8e5e12}
+.log-tag.warn{background:#f7e2dd;color:var(--red)}
+.log-date{font-size:11.5px;color:#8a948c;display:block;font-family:"PingFang SC",system-ui,sans-serif}
+
+/* Toast */
+#toast-stack{position:fixed;top:18px;right:18px;display:flex;flex-direction:column;gap:7px;z-index:60;pointer-events:none}
+.toast{
+  padding:9px 15px;border-radius:8px;background:rgba(24,54,48,.94);color:#fff9e8;
+  border:1px solid rgba(215,175,95,.55);box-shadow:0 8px 24px rgba(0,0,0,.22);
+  font-size:13px;animation:fadeSlide .25s ease;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* Modal / Overlay */
+#overlay{
+  position:fixed;inset:0;background:rgba(16,32,27,.62);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:14px;overflow-y:auto;z-index:50;
+}
+#overlay[hidden]{display:none}
+.modal{
+  width:min(620px,100%);background:var(--card);border:1.5px solid var(--line-dark);
+  border-radius:12px;padding:22px 24px;box-shadow:0 24px 70px rgba(10,24,20,.42);
+  position:relative;margin:auto;
+}
+.modal h2{margin:0 0 6px;font-size:24px;letter-spacing:.1em;color:var(--ink)}
+.modal-sub{margin:0 0 14px;font-size:13.5px;color:var(--ink-soft);font-family:"PingFang SC",system-ui,sans-serif}
+
+/* Battle Arena inside Modal */
+.arena{
+  position:relative;height:152px;border-radius:10px;overflow:hidden;
+  border:1px solid var(--line);margin-bottom:14px;background:#ebe4d2;
+}
+canvas#battle-cv{width:100%;height:100%;display:block}
+.combat-bars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+.intent-box{
+  padding:8px 12px;border-radius:8px;background:var(--red-soft);border:1px solid #e0afa4;
+  color:var(--red);font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:12px;
+}
+.qi-orbs{display:flex;gap:5px;align-items:center}
+.qi-orb{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--jade);background:transparent;transition:.2s}
+.qi-orb.on{background:radial-gradient(circle at 35% 35%,#9cf5e0,var(--jade));box-shadow:0 0 8px rgba(47,125,110,.55)}
+.combat-log{
+  min-height:42px;padding:8px 11px;border-radius:7px;background:var(--card-2);border:1px solid var(--line);
+  font-size:13px;margin-bottom:12px;color:var(--ink);
+}
+.combat-skills{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.combat-skills button{text-align:left;padding:9px 11px}
+.combat-skills button small{display:block;font-size:11.5px;opacity:.8;font-family:"PingFang SC",system-ui,sans-serif}
+
+.choice-list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.choice-btn{text-align:left;padding:12px 14px;border-radius:8px;background:var(--card-2)}
+.choice-btn b{display:block;font-size:15px}
+.choice-btn small{display:block;font-size:12.5px;color:var(--ink-soft);font-family:"PingFang SC",system-ui,sans-serif}
+.choice-btn:hover:not(:disabled) small{color:#d8f2ea}
+
+.pick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;margin:10px 0}
+.pick-card{
+  padding:11px;border-radius:8px;border:1.5px solid var(--line);background:var(--card-2);
+  cursor:pointer;transition:.16s;text-align:left;
+}
+.pick-card:hover{border-color:var(--jade-hi)}
+.pick-card.sel{border-color:var(--jade);background:#e3f2eb;box-shadow:0 0 0 2px rgba(31,88,77,.18)}
+.pick-card b{display:block;font-size:14.5px;margin-bottom:3px}
+.pick-card small{display:block;font-size:12px;color:var(--ink-soft);font-family:"PingFang SC",system-ui,sans-serif;line-height:1.45}
+
+footer{text-align:center;margin-top:18px;font-size:12.5px;color:var(--ink-soft)}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .hero-inner{width:100%;background:linear-gradient(180deg,rgba(250,246,234,.92),rgba(250,246,234,.75))}
+}
+@media(max-width:560px){
+  main{padding:10px}
+  .action-grid,.equip-grid,.garden-grid,.combat-skills{grid-template-columns:1fr}
+  nav.tabs button{font-size:13px;padding:7px 2px}
+  .realm-title h2{font-size:26px}
+}
+</style>
+</head>
+<body data-pagefind-ignore>
+<div id="toast-stack"></div>
+<main>
+  <header>
+    <div class="brand">
+      <div class="seal">山</div>
+      <div>
+        <h1>问山志</h1>
+        <small>青岚修仙录 · 道心问长生</small>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button onclick="openLegacy()">轮回碑</button>
+      <button onclick="openHelp()">问道指南</button>
+      <button id="btn-sound" onclick="toggleSound()">🔊 古琴音效</button>
+      <button class="danger-btn" onclick="confirmReset()">兵解重修</button>
+    </div>
+  </header>
+
+  <div class="hero-card">
+    <canvas id="landscape" width="1200" height="320"></canvas>
+    <div class="hero-inner" id="hero"></div>
+  </div>
+  <div class="ribbon" id="ribbon"></div>
+
+  <div class="layout">
+    <div class="panel">
+      <nav class="tabs" id="tabs"></nav>
+      <div id="tab-body"></div>
+    </div>
+    <div class="sidebar">
+      <div class="panel profile-box" id="profile-box"></div>
+      <div class="panel">
+        <div class="sub-title" style="margin-top:0">山中纪事</div>
+        <div class="chronicle" id="chronicle"></div>
+      </div>
+    </div>
+  </div>
+  <footer id="save-note">每次行动自动存档 · 进度保存在当前浏览器</footer>
+</main>
+
+<div id="overlay" hidden><div class="modal" id="modal"></div></div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const SAVE_KEY = 'wenshan_v3_save';
+const META_KEY = 'wenshan_v3_meta';
+
+const REALMS = [
+  { name:'炼气', stages:['初期','中期','后期','圆满'], baseNeed:110, hp:110, atk:16, def:4, lifeBonus:0 },
+  { name:'筑基', stages:['初期','中期','后期','圆满'], baseNeed:210, hp:185, atk:28, def:9, lifeBonus:40 },
+  { name:'金丹', stages:['初期','中期','后期','圆满'], baseNeed:360, hp:300, atk:46, def:16, lifeBonus:80 },
+  { name:'元婴', stages:['初期','中期','后期','圆满'], baseNeed:560, hp:470, atk:72, def:26, lifeBonus:140 },
+  { name:'化神', stages:['初期','中期','后期','圆满'], baseNeed:820, hp:700, atk:108, def:40, lifeBonus:220 },
+  { name:'飞升', stages:['登仙'], baseNeed:9999, hp:999, atk:160, def:60, lifeBonus:999 }
+];
+
+const SEASONS = [
+  { name:'春', desc:'春木生发：采药与药园收获 +40%，打坐心魔增长减缓', color:'#4c9173' },
+  { name:'夏', desc:'夏火炽烈：游历斗法攻击 +18%，丹火极品成丹率 +15%', color:'#c45a3d' },
+  { name:'秋', desc:'秋金肃杀：宗门悬赏与战利品灵石 +35%，坊市宝物折扣', color:'#b88532' },
+  { name:'冬', desc:'冬水藏精：闭关打坐修为 +25%，渡劫抵御天雷效果提升', color:'#446b82' }
+];
+
+const ROOTS = [
+  { id:'sword', name:'太白剑骨', tag:'金系极品', desc:'初始攻击 +8，剑系神通伤害 +20%，斗法每回合额外 +10% 暴击。', bonus:{ atk:8, crit:.10 } },
+  { id:'wood', name:'青木长生根', tag:'木系极品', desc:'初始寿元 +20 年，气血上限 +35，采药与药园产量提升。', bonus:{ life:240, hp:35 } },
+  { id:'fire', name:'赤炎丹火根', tag:'火系极品', desc:'炼丹极品率 +25%，丹药收益 +20%，斗法附带灼烧。', bonus:{ alchemy:.25 } },
+  { id:'thunder', name:'紫霄天雷根', tag:'异灵根', desc:'修炼速度 +18%，渡劫引雷淬体减伤 30%，天生亲和雷法。', bonus:{ xpMult:.18 } },
+  { id:'chaos', name:'混沌五行根', tag:'大器晚成', desc:'前期打坐略慢，但每突破一大境全属性额外 +15%，奇遇机缘大增。', bonus:{ luck:15 } }
+];
+
+const DESTINIES = [
+  { id:'swordheart', name:'剑心通明', desc:'攻击 +7，首次择道免费且战斗开局获得 1 点灵气。' },
+  { id:'pillgod', name:'药王转世', desc:'炼丹双倍出炉几率 +45%，灵草消耗 -1（最低 1）。' },
+  { id:'wealthy', name:'富贵散人', desc:'开局自带 45 灵石与 6 灵草，坊市购宝 8 折。' },
+  { id:'calm', name:'道心如镜', desc:'心魔增长减半，静心悟道更容易触发【顿悟】。' },
+  { id:'dragonbody', name:'气血如龙', desc:'气血上限 +50，防御 +5，每月自动回复 12 气血。' },
+  { id:'lucky', name:'气运之子', desc:'游历触发稀有奇遇与妖丹双倍掉落概率大幅提升。' },
+  { id:'ironwill', name:'向死而生', desc:'气血低于 45% 时斗法伤害 +35%，渡劫抗雷 +15%。' },
+  { id:'scholar', name:'博闻强记', desc:'初始习得神通【太乙金盾】，修炼效率 +12%。' }
+];
+
+const PATHS = [
+  { id:'sword', name:'青莲剑修', desc:'攻击 +12，普攻额外聚气，解锁绝学【万剑归宗】', skill:'wanjian' },
+  { id:'alchemy', name:'丹鼎仙师', desc:'炼丹极品率 +30%，战斗服丹不耗回合，解锁【离火焚天】', skill:'lihuo' },
+  { id:'body', name:'金刚体修', desc:'气血上限 +65，防御 +8，守势反伤并回血，解锁【破罡一指】', skill:'pogang' },
+  { id:'thunder', name:'九霄雷修', desc:'暴击 +14%，神通耗气 -1（最低 1），解锁【九霄神雷】', skill:'shenlei' }
+];
+
+const SKILLS = {
+  yujian:  { id:'yujian',  name:'御剑斩',   qi:2, desc:'2.2倍攻击伤害，若敌方护盾则造成破甲。', type:'atk', mult:2.2 },
+  jindun:  { id:'jindun',  name:'太乙金盾', qi:1, desc:'获得等于最大气血 28% 的灵盾并回复 12 气血。', type:'shield' },
+  wanjian: { id:'wanjian', name:'万剑归宗', qi:3, desc:'3.5倍剑气爆发，无视 50% 防御并附加剑意。', type:'atk', mult:3.5, pierce:.5 },
+  lihuo:   { id:'lihuo',   name:'离火焚天', qi:2, desc:'2.0倍伤害并施加 3 回合【灼烧】（每回合持续扣血）。', type:'burn', mult:2.0 },
+  pogang:  { id:'pogang',  name:'破罡一指', qi:2, desc:'2.1倍伤害并粉碎敌方妖罡，使其 2 回合攻击降低 30%。', type:'break', mult:2.1 },
+  shenlei: { id:'shenlei', name:'九霄神雷', qi:3, desc:'3.2倍天雷轰击，50% 几率麻痹敌方跳过下回合行动！', type:'stun', mult:3.2 },
+  huichun: { id:'huichun', name:'青木回春', qi:2, desc:'回复 38% 最大气血并清除自身中毒状态。', type:'heal' },
+  ranxue:  { id:'ranxue',  name:'燃血秘术', qi:0, desc:'消耗 15% 当前气血，立即获得 3 点灵气并提升本战 25% 攻击。', type:'blood' }
+};
+
+const ARTIFACTS = [
+  { id:'frostsword', name:'青霜灵剑', req:0, stone:32, core:1, desc:'攻击 +10，斗法普攻 35% 几率附加寒霜减敌攻。', atk:10, def:0, hp:0 },
+  { id:'turtleshell', name:'玄龟宝甲', req:0, stone:34, core:1, desc:'防御 +7，气血 +55，受击反弹 20% 伤害。', atk:0, def:7, hp:55 },
+  { id:'furnace', name:'离火神炉', req:1, stone:55, core:2, desc:'炼丹极品率 +30%，攻击 +8，敌方每回合受灼烧伤害。', atk:8, def:3, hp:25 },
+  { id:'jadebell', name:'太虚玉佩', req:1, stone:58, core:2, desc:'每月心魔 -3，斗法开局灵气 +2，防御 +6。', atk:4, def:6, hp:40 },
+  { id:'dragonhalberd', name:'斩龙古戟', req:2, stone:95, core:4, desc:'攻击 +26，暴击 +15%，渡劫抗雷 +12%。', atk:26, def:5, hp:60 }
+];
+
+const SEEDS = [
+  { id:'grass', name:'凝气草', months:2, yieldHerb:7, cost:6, desc:'2月成熟，收获 7 灵草' },
+  { id:'lotus', name:'九叶青莲', months:4, yieldHerb:16, cost:14, desc:'4月成熟，收获 16 灵草 + 心境净化' },
+  { id:'fruit', name:'赤血朱果', months:5, yieldHerb:10, yieldXp:75, cost:22, desc:'5月成熟，收获 10 灵草 + 75 修为' }
+];
+
+const REGIONS = [
+  { id:0, name:'青岚竹海', minRealm:0, desc:'山门外围灵气充沛，常有竹精、狼妖出没，亦偶有散修遗迹。',
+    foe:{ name:'青岚狼妖', hp:75, atk:14, def:2, stone:20, herb:3, core:1, xp:32, pattern:['atk','atk','heavy'] } },
+  { id:1, name:'寒潭秘境', minRealm:1, desc:'幽深冷潭藏着千年寒髓与蛟灵，筑基修士方可深入探秘。',
+    foe:{ name:'寒潭冰蛟', hp:170, atk:28, def:7, stone:42, herb:6, core:2, xp:68, pattern:['atk','shield','heavy'] } },
+  { id:2, name:'赤焰魔窟', minRealm:2, desc:'熔岩翻涌的古魔封印之地，妖丹精纯但魔气易引心魔。',
+    foe:{ name:'赤峰炎魔', hp:330, atk:48, def:14, stone:80, herb:9, core:3, xp:125, pattern:['poison','atk','heavy'] } },
+  { id:3, name:'太古剑冢', minRealm:3, desc:'上古仙魔大战遗骸，遍布残剑与天道碑文，凶险与机缘并存。',
+    foe:{ name:'剑冢古灵', hp:590, atk:78, def:24, stone:145, herb:14, core:5, xp:220, pattern:['heavy','shield','atk'] } }
+];
+
+// --- Audio (Pentatonic Guqin/Bell Synth) ---
+let soundOn = true, ac = null;
+const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99];
+function playTone(idx=0, type='pluck'){
+  if (!soundOn) return;
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const now = ac.currentTime;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g).connect(ac.destination);
+    if (type === 'pluck') {
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(SCALE[idx % SCALE.length], now);
+      g.gain.setValueAtTime(.085, now);
+      g.gain.exponentialRampToValueAtTime(.0008, now + .65);
+      o.start(now); o.stop(now + .66);
+    } else if (type === 'sword') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(540, now);
+      o.frequency.exponentialRampToValueAtTime(160, now + .18);
+      g.gain.setValueAtTime(.07, now);
+      g.gain.exponentialRampToValueAtTime(.001, now + .2);
+      o.start(now); o.stop(now + .21);
+    } else if (type === 'thunder') {
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(95, now);
+      o.frequency.exponentialRampToValueAtTime(36, now + .55);
+      g.gain.setValueAtTime(.13, now);
+      g.gain.exponentialRampToValueAtTime(.001, now + .6);
+      o.start(now); o.stop(now + .62);
+    } else if (type === 'chime') {
+      [3,5,7,8].forEach((n,i)=>{
+        const oo = ac.createOscillator(), gg = ac.createGain();
+        oo.type='sine'; oo.frequency.value = SCALE[n];
+        gg.gain.setValueAtTime(.001, now+i*.08);
+        gg.gain.linearRampToValueAtTime(.07, now+i*.08+.03);
+        gg.gain.exponentialRampToValueAtTime(.0008, now+i*.08+.55);
+        oo.connect(gg).connect(ac.destination);
+        oo.start(now+i*.08); oo.stop(now+i*.08+.58);
+      });
+    }
+  } catch {}
+}
+
+// --- Persistent Meta & State ---
+let meta = { runs:0, ascensions:0, merit:0, records:[] };
+try {
+  const m = JSON.parse(localStorage.getItem(META_KEY));
+  if (m) meta = { ...meta, ...m };
+} catch {}
+function saveMeta(){ try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch {} }
+
+let s = null, activeTab = 0, stormMode = false;
+function loadState(){
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch {}
+}
+function saveState(){
+  if (!s) return;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); }
+  catch { $('save-note').textContent = '浏览器未开启存储，本局仅当前有效'; }
+}
+
+function createFreshState(rootId, destinyIds){
+  const root = ROOTS.find(r => r.id === rootId) || ROOTS[0];
+  const has = id => destinyIds.includes(id);
+  const startStone = has('wealthy') ? 55 : 22;
+  const startHerb = has('wealthy') ? 9 : 4;
+  const startSkills = has('scholar') ? ['yujian', 'jindun'] : ['yujian'];
+  const maxLife = 1200 + (root.bonus.life || 0) + (meta.merit >= 2 ? 120 : 0);
+  const state = {
+    ver:3, month:0, maxLife,
+    realm:0, stage:0, xp:0,
+    hp:110 + (root.bonus.hp||0) + (has('dragonbody')?50:0),
+    demon:0, // 0-100 心魔
+    stone:startStone, herb:startHerb, core:0,
+    pills:{ heal:1, qi:0, calm:0, guard:0, gold:0 },
+    arrayLvl:0, furnaceLvl:0, bodyLvl:0,
+    bonusAtk:0, bonusHp:0, bonusDef:0,
+    root:rootId, destinies:destinyIds, path:null,
+    skills:startSkills, equippedSkills:[...startSkills],
+    artifacts:[], equippedArt:null,
+    plots:[null, null, null],
+    marketSeason:-1, market:[],
+    done:false, ascended:false,
+    log:[{ d:'1年1月', t:'初入青岚山结庐，身怀'+root.name+'。先往洞府吐纳或选定大道！', k:'good' }]
+  };
+  state.hp = getMaxHp(state);
+  refreshMarket(state);
+  return state;
+}
+
+// --- Derived Stats ---
+const hasDestiny = (id, st=s) => st && st.destinies.includes(id);
+const getRoot = (st=s) => ROOTS.find(r => r.id === st.root) || ROOTS[0];
+const getArt = (st=s) => ARTIFACTS.find(a => a.id === st.equippedArt) || null;
+const getSeason = (st=s) => Math.floor(st.month / 3) % 4;
+const fmtDate = (st=s) => `${Math.floor(st.month/12)+1}年${st.month%12+1}月`;
+
+function getChaosMult(st=s){
+  return st.root === 'chaos' ? 1 + st.realm * .15 : 1;
+}
+function getMaxHp(st=s){
+  const r = REALMS[st.realm];
+  const root = getRoot(st), art = getArt(st);
+  let v = r.hp + st.stage * (18 + st.realm * 12) + st.bodyLvl * 20 + st.bonusHp;
+  if (root.bonus.hp) v += root.bonus.hp;
+  if (hasDestiny('dragonbody', st)) v += 50;
+  if (st.path === 'body') v += 65;
+  if (art) v += art.hp;
+  return Math.round(v * getChaosMult(st));
+}
+function getAtk(st=s){
+  const r = REALMS[st.realm];
+  const root = getRoot(st), art = getArt(st);
+  let v = r.atk + st.stage * (4 + st.realm * 3) + st.bonusAtk;
+  if (root.bonus.atk) v += root.bonus.atk;
+  if (hasDestiny('swordheart', st)) v += 7;
+  if (st.path === 'sword') v += 12;
+  if (art) v += art.atk;
+  return Math.round(v * getChaosMult(st));
+}
+function getDef(st=s){
+  const r = REALMS[st.realm];
+  const art = getArt(st);
+  let v = r.def + st.stage * (2 + st.realm) + st.bodyLvl * 3 + st.bonusDef;
+  if (hasDestiny('dragonbody', st)) v += 5;
+  if (st.path === 'body') v += 8;
+  if (art) v += art.def;
+  return Math.round(v * getChaosMult(st));
+}
+function getCrit(st=s){
+  let c = .08 + (getRoot(st).bonus.crit || 0);
+  if (st.path === 'thunder') c += .14;
+  if (st.equippedArt === 'dragonhalberd') c += .15;
+  return Math.min(.75, c);
+}
+function getNeedXp(st=s){
+  const r = REALMS[st.realm];
+  return Math.round(r.baseNeed * (1 + st.stage * .38));
+}
+function getAlchemyQualityChance(st=s){
+  let q = .15 + st.furnaceLvl * .14 + (getRoot(st).bonus.alchemy || 0);
+  if (st.path === 'alchemy') q += .30;
+  if (st.equippedArt === 'furnace') q += .30;
+  if (getSeason(st) === 1) q += .15;
+  if (st.demon > 45) q -= .18;
+  return Math.max(.05, Math.min(.92, q));
+}
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast sans';
+  el.textContent = msg;
+  $('toast-stack').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function addLog(text, kind=''){
+  s.log.unshift({ d:fmtDate(), t:text, k:kind });
+  if (s.log.length > 40) s.log.length = 40;
+}
+
+// --- Time Progression ---
+function advanceMonth(n=1){
+  for (let k=0; k<n; k++){
+    s.month++;
+    // Passive recovery & spirit array
+    const passiveXp = s.arrayLvl * 6;
+    if (passiveXp > 0) s.xp = Math.min(getNeedXp(), s.xp + passiveXp);
+    if (hasDestiny('dragonbody')) s.hp = Math.min(getMaxHp(), s.hp + 12);
+    if (s.equippedArt === 'jadebell') s.demon = Math.max(0, s.demon - 3);
+    // Herb garden growth
+    s.plots.forEach(pl => { if (pl && pl.left > 0) pl.left--; });
+    // Seasonal market refresh
+    const curS = Math.floor(s.month / 3);
+    if (curS !== s.marketSeason) {
+      refreshMarket(s);
+    }
+    // Check lifespan
+    if (s.month >= s.maxLife && !s.done) {
+      s.done = true; s.ascended = false;
+      recordRun(false);
+      addLog('百年沧桑，寿元终尽，化作青岚一缕清风。', 'warn');
+      break;
+    }
+  }
+}
+
+function refreshMarket(st){
+  st.marketSeason = Math.floor(st.month / 3);
+  const disc = (hasDestiny('wealthy', st) ? .8 : 1) * (getSeason(st) === 2 ? .85 : 1);
+  const price = v => Math.max(4, Math.round(v * disc));
+  const pool = [
+    { kind:'herb', val:6, name:'灵草束 ×6', desc:'炼丹基础灵药', cost:price(18), bought:false },
+    { kind:'core', val:1, name:'精纯妖丹 ×1', desc:'锻造高阶法宝必需', cost:price(28 + st.realm*10), bought:false },
+    { kind:'guard', val:1, name:'极品护道丹 ×1', desc:'渡劫时化解天雷', cost:price(34), bought:false },
+    { kind:'peach', val:144, name:'千年灵桃 ×1', desc:'服用延寿 12 年并回满气血', cost:price(48 + st.realm*15), bought:false }
+  ];
+  const unlearned = ['jindun','huichun','ranxue','lihuo','pogang','shenlei'].filter(id => !st.skills.includes(id));
+  if (unlearned.length) {
+    const skId = unlearned[Math.floor(Math.random() * unlearned.length)];
+    const sk = SKILLS[skId];
+    pool.push({
+      kind:'skill', skId, name:`古卷·${sk.name}`, desc:`习得神通：${sk.desc}`,
+      cost:price(38 + st.realm*14), bought:false
+    });
+  }
+  st.market = pool;
+}
+
+function recordRun(ascended){
+  meta.runs++;
+  if (ascended) { meta.ascensions++; meta.merit += 3; }
+  else { meta.merit += Math.max(1, s.realm); }
+  meta.records.unshift({
+    date: fmtDate(), realm: REALMS[s.realm].name + (ascended?'·登仙':'·'+REALMS[s.realm].stages[s.stage]),
+    root: getRoot().name, ascended
+  });
+  if (meta.records.length > 10) meta.records.length = 10;
+  saveMeta();
+}
+
+// --- Sanctuary Actions ---
+window.doAction = function(type){
+  if (s.done) return;
+  const q = getSeason();
+  if (type === 'meditate') {
+    let gain = 22 + s.arrayLvl * 9 + s.realm * 10;
+    if (q === 3) gain *= 1.25;
+    if (s.root === 'thunder') gain *= 1.18;
+    if (hasDestiny('scholar')) gain *= 1.12;
+    if (s.root === 'chaos' && s.realm === 0) gain *= .88;
+    if (s.demon >= 60) gain *= .72;
+    // Epiphany chance
+    let epiphany = Math.random() < (s.demon < 20 ? .18 : .06);
+    if (epiphany) gain *= 1.85;
+    gain = Math.round(gain);
+    s.xp = Math.min(getNeedXp(), s.xp + gain);
+    s.hp = Math.min(getMaxHp(), s.hp + 10);
+    const demonAdd = q === 0 ? 3 : 6;
+    s.demon = Math.min(100, s.demon + (hasDestiny('calm') ? Math.ceil(demonAdd/2) : demonAdd));
+    addLog(epiphany ? `静坐忽逢【顿悟】！修为暴涨 +${gain}。` : `闭关吐纳，吸纳灵气，修为 +${gain}。`, epiphany ? 'event' : 'good');
+    toast(epiphany ? `✦ 顿悟！修为 +${gain}` : `修为 +${gain}`);
+    playTone(epiphany ? 6 : 2);
+    advanceMonth(1);
+  } else if (type === 'calm') {
+    const cut = 26 + (hasDestiny('calm') ? 14 : 0);
+    s.demon = Math.max(0, s.demon - cut);
+    s.hp = getMaxHp();
+    const bonusXp = Math.random() < (hasDestiny('calm') ? .48 : .26) ? Math.round(getNeedXp() * .16) : 0;
+    if (bonusXp) s.xp = Math.min(getNeedXp(), s.xp + bonusXp);
+    addLog(`听松观云，涤荡尘念，心魔 -${cut}，气血回满` + (bonusXp ? `，顺得灵机修为 +${bonusXp}！` : '。'), 'good');
+    toast(`心魔 -${cut} · 气血回满`);
+    playTone(4);
+    advanceMonth(1);
+  } else if (type === 'gather') {
+    let amt = 4 + Math.floor(Math.random()*3) + (s.root === 'wood' ? 2 : 0);
+    if (q === 0) amt = Math.round(amt * 1.4);
+    s.herb += amt;
+    addLog(`入山采药，得灵草 ×${amt}。`);
+    toast(`灵草 +${amt}`);
+    playTone(1);
+    advanceMonth(1);
+  } else if (type === 'bounty') {
+    if (s.hp <= 18) return toast('气血过低，不宜外出接悬赏！');
+    let gold = 16 + s.realm * 11;
+    if (q === 2) gold = Math.round(gold * 1.35);
+    const loss = Math.min(s.hp - 1, 14 + s.realm * 6);
+    s.stone += gold; s.hp -= loss;
+    addLog(`完成宗门悬赏，获灵石 +${gold}，略耗气血 ${loss}。`);
+    toast(`灵石 +${gold}`);
+    playTone(3);
+    advanceMonth(1);
+  } else if (type === 'upgradeArray') {
+    const cost = 24 + s.arrayLvl * 18;
+    if (s.stone < cost) return toast('灵石不足！');
+    s.stone -= cost; s.arrayLvl++;
+    addLog(`聚灵阵晋升至 Lv.${s.arrayLvl}，吐纳与每月自然聚灵增强！`, 'good');
+    toast(`聚灵阵 Lv.${s.arrayLvl}`);
+    playTone(5);
+  } else if (type === 'upgradeFurnace') {
+    const cost = 26 + s.furnaceLvl * 20;
+    if (s.stone < cost) return toast('灵石不足！');
+    s.stone -= cost; s.furnaceLvl++;
+    addLog(`丹火炉鼎升级至 Lv.${s.furnaceLvl}，极品成丹率提升！`, 'good');
+    toast(`丹炉 Lv.${s.furnaceLvl}`);
+    playTone(5);
+  } else if (type === 'temperBody') {
+    const cost = 22 + s.bodyLvl * 16;
+    if (s.stone < cost) return toast('灵石不足！');
+    s.stone -= cost; s.bodyLvl++; s.hp = Math.min(getMaxHp(), s.hp + 20);
+    addLog(`灵泉淬体至 Lv.${s.bodyLvl}，气血上限 +20，防御 +3。`, 'good');
+    toast(`淬体 Lv.${s.bodyLvl}`);
+    playTone(3);
+  }
+  saveState(); render();
+};
+
+// --- Herb Garden ---
+window.plantPlot = function(idx, seedId){
+  const sd = SEEDS.find(x => x.id === seedId);
+  if (s.stone < sd.cost) return toast('灵石不足，无法购种！');
+  s.stone -= sd.cost;
+  s.plots[idx] = { id:seedId, left:sd.months };
+  toast(`已种下 ${sd.name}`);
+  playTone(2);
+  saveState(); render();
+};
+window.harvestPlot = function(idx){
+  const pl = s.plots[idx];
+  if (!pl || pl.left > 0) return;
+  const sd = SEEDS.find(x => x.id === pl.id);
+  const mult = (getSeason() === 0 ? 1.4 : 1) * (s.root === 'wood' ? 1.25 : 1);
+  const herbGain = Math.round(sd.yieldHerb * mult);
+  s.herb += herbGain;
+  let extra = '';
+  if (sd.id === 'lotus') { s.demon = Math.max(0, s.demon - 14); extra = '，心魔 -14'; }
+  if (sd.yieldXp) { s.xp = Math.min(getNeedXp(), s.xp + sd.yieldXp); extra = `，修为 +${sd.yieldXp}`; }
+  s.plots[idx] = null;
+  addLog(`药园收获【${sd.name}】，得灵草 ×${herbGain}${extra}。`, 'good');
+  toast(`收获灵草 +${herbGain}${extra}`);
+  playTone(6);
+  saveState(); render();
+};
+
+// --- Alchemy & Artifacts ---
+window.craftPill = function(kind){
+  const discount = hasDestiny('pillgod') ? 1 : 0;
+  const recipes = {
+    heal:  { name:'回春丹', herb:Math.max(1, 3-discount), stone:0 },
+    qi:    { name:'聚气丹', herb:Math.max(1, 4-discount), stone:6 },
+    calm:  { name:'清心丹', herb:Math.max(1, 4-discount), stone:4 },
+    guard: { name:'护道丹', herb:Math.max(1, 6-discount), stone:12 },
+    gold:  { name:'九转金丹', herb:Math.max(2, 10-discount), stone:28, core:1 }
+  };
+  const r = recipes[kind];
+  if (s.herb < r.herb || s.stone < r.stone || (r.core && s.core < r.core)) return toast('炼丹材料不足！');
+  s.herb -= r.herb; s.stone -= r.stone; if (r.core) s.core -= r.core;
+
+  const isTop = Math.random() < getAlchemyQualityChance();
+  const bonus = (hasDestiny('pillgod') && Math.random() < .45) ? 1 : 0;
+  const count = 1 + (isTop ? 1 : 0) + bonus;
+  s.pills[kind] += count;
+  addLog(`丹炉火起，炼成${isTop?'【极品】':''}${r.name} ×${count}！`, isTop ? 'event' : 'good');
+  toast(`${isTop?'✦ 极品成丹！':''}${r.name} +${count}`);
+  playTone(isTop ? 7 : 4);
+  saveState(); render();
+};
+
+window.usePill = function(kind){
+  if (!s.pills[kind]) return;
+  const mult = s.root === 'fire' ? 1.2 : 1;
+  s.pills[kind]--;
+  if (kind === 'heal') {
+    const h = Math.round(getMaxHp() * .42 * mult);
+    s.hp = Math.min(getMaxHp(), s.hp + h);
+    toast(`服回春丹，气血 +${h}`);
+  } else if (kind === 'qi') {
+    const xp = Math.round((45 + s.realm * 28) * mult);
+    s.xp = Math.min(getNeedXp(), s.xp + xp);
+    s.demon = Math.min(100, s.demon + 4);
+    toast(`服聚气丹，修为 +${xp}`);
+  } else if (kind === 'calm') {
+    const cut = Math.round(35 * mult);
+    s.demon = Math.max(0, s.demon - cut);
+    toast(`服清心丹，心魔 -${cut}`);
+  } else if (kind === 'gold') {
+    s.bonusAtk += 4; s.bonusHp += 24; s.maxLife += 60; s.hp = getMaxHp();
+    addLog('服下【九转金丹】！攻 +4，血上限 +24，寿元 +5年！', 'event');
+    toast('✦ 九转金丹生效！全属性与寿元大增');
+  }
+  playTone(5);
+  saveState(); render();
+};
+
+window.forgeArtifact = function(artId){
+  const a = ARTIFACTS.find(x => x.id === artId);
+  if (s.artifacts.includes(artId)) {
+    s.equippedArt = artId;
+    toast(`已祭炼装备【${a.name}】`);
+    playTone(5); saveState(); render(); return;
+  }
+  if (s.realm < a.req) return toast(`需达到 ${REALMS[a.req].name} 境方可炼制！`);
+  if (s.stone < a.stone || s.core < a.core) return toast('灵石或妖丹不足！');
+  s.stone -= a.stone; s.core -= a.core;
+  s.artifacts.push(artId); s.equippedArt = artId;
+  s.hp = Math.min(getMaxHp(), s.hp + a.hp);
+  addLog(`神火锻器成功，铸成本命法宝【${a.name}】并已装备！`, 'event');
+  toast(`✦ 铸成法宝：${a.name}`);
+  playTone(0, 'chime');
+  saveState(); render();
+};
+
+// --- Dao Path & Skills ---
+window.choosePath = function(pathId){
+  const cost = (s.path === null || hasDestiny('swordheart') && s.path === null) ? 0 : 40;
+  if (s.path === pathId) return;
+  if (s.stone < cost) return toast(`转修大道需 ${cost} 灵石！`);
+  s.stone -= cost;
+  s.path = pathId;
+  const pt = PATHS.find(x => x.id === pathId);
+  if (!s.skills.includes(pt.skill)) {
+    s.skills.push(pt.skill);
+    if (s.equippedSkills.length < 3) s.equippedSkills.push(pt.skill);
+  }
+  s.hp = Math.min(getMaxHp(), s.hp + (pathId === 'body' ? 65 : 0));
+  addLog(`拜入【${pt.name}】一脉，悟得绝学【${SKILLS[pt.skill].name}】！`, 'event');
+  toast(`已入 ${pt.name}，习得 ${SKILLS[pt.skill].name}`);
+  playTone(0, 'chime');
+  saveState(); render();
+};
+
+window.toggleSkill = function(skId){
+  const i = s.equippedSkills.indexOf(skId);
+  if (i >= 0) {
+    s.equippedSkills.splice(i, 1);
+  } else {
+    if (s.equippedSkills.length >= 3) return toast('最多同时装配 3 门神通，请先卸下一门。');
+    s.equippedSkills.push(skId);
+  }
+  playTone(3); saveState(); render();
+};
+
+window.buyMarket = function(idx){
+  const item = s.market[idx];
+  if (!item || item.bought) return;
+  if (s.stone < item.cost) return toast('灵石不足！');
+  s.stone -= item.cost;
+  item.bought = true;
+  if (item.kind === 'herb') s.herb += item.val;
+  else if (item.kind === 'core') s.core += item.val;
+  else if (item.kind === 'guard') s.pills.guard += item.val;
+  else if (item.kind === 'peach') { s.maxLife += item.val; s.hp = getMaxHp(s); }
+  else if (item.kind === 'skill') {
+    if (!s.skills.includes(item.skId)) s.skills.push(item.skId);
+    if (s.equippedSkills.length < 3 && !s.equippedSkills.includes(item.skId)) s.equippedSkills.push(item.skId);
+  }
+  addLog(`在坊市购得【${item.name}】。`, 'good');
+  toast(`购得 ${item.name}`);
+  playTone(5);
+  saveState(); render();
+};
+
+// --- Breakthrough & 3-Wave Heavenly Tribulation ---
+let trib = null;
+window.attemptBreakthrough = function(){
+  if (s.xp < getNeedXp()) return;
+  // Minor stage breakthrough (初期 -> 中期 -> 后期 -> 圆满)
+  if (s.stage < 3) {
+    s.stage++;
+    s.xp = 0;
+    s.hp = getMaxHp();
+    const stName = REALMS[s.realm].name + '·' + REALMS[s.realm].stages[s.stage];
+    addLog(`气海圆满，破境迈入【${stName}】！`, 'event');
+    toast(`✦ 突破成功：${stName}`);
+    playTone(0, 'chime');
+    advanceMonth(1);
+    saveState(); render();
+    return;
+  }
+  // Major Realm Breakthrough -> Interactive 3-Wave Heavenly Tribulation!
+  stormMode = true;
+  const nextName = REALMS[s.realm + 1].name;
+  trib = {
+    wave: 0,
+    hp: s.hp,
+    maxHp: getMaxHp(),
+    nextName,
+    log: `天际墨云翻涌，【${nextName}大劫】将至！共三重天劫，需稳守道心并存活下来。`,
+    waves: [
+      { title:'第一重 · 紫霄神雷', baseDmg: Math.round(getMaxHp() * .34), desc:'炽白雷柱轰鸣而下，考验肉身与法宝根基。' },
+      { title:'第二重 · 心魔幻劫', baseDmg: Math.round(getMaxHp() * (.22 + s.demon * .0045)), desc:`往昔执念化作幻象噬心（当前心魔 ${s.demon}，心魔越低伤害越轻）。` },
+      { title:'第三重 · 九天灭世雷', baseDmg: Math.round(getMaxHp() * .44), desc:'最后一道寂灭天雷！渡过此劫，即可羽化晋阶！' }
+    ]
+  };
+  playTone(0, 'thunder');
+  renderTribulation();
+};
+
+function renderTribulation(){
+  const w = trib.waves[trib.wave];
+  const mit = (getSeason() === 3 ? .12 : 0) + (hasDestiny('ironwill') ? .15 : 0) + (s.equippedArt === 'dragonhalberd' ? .12 : 0);
+  const est = Math.max(8, Math.round(w.baseDmg * (1 - mit)));
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>⚡ ${trib.nextName}大劫</h2>
+      <span class="tag-pill red">第 ${trib.wave+1} / 3 重</span>
+    </div>
+    <p class="modal-sub">${w.title} —— ${w.desc}</p>
+    <div class="bar-row"><span>渡劫气血</span><b>${Math.ceil(trib.hp)} / ${trib.maxHp}</b></div>
+    <div class="bar-track" style="margin-bottom:12px"><div class="bar-fill" style="width:${Math.max(0,trib.hp/trib.maxHp*100)}%;background:linear-gradient(90deg,#a93c28,#df7356)"></div></div>
+    <div class="combat-log">${trib.log}<br><b style="color:var(--red)">预计天雷威能：约 ${est} 点</b></div>
+    <div class="choice-list">
+      <button class="choice-btn" onclick="tribAct('guard')">
+        <b>🛡 祭法宝稳守</b>
+        <small>调动防御与灵力硬抗，减免 40% 雷伤，稳健渡劫。</small>
+      </button>
+      <button class="choice-btn" ${s.pills.guard < 1 ? 'disabled' : ''} onclick="tribAct('pill')">
+        <b>✨ 服护道丹化解（余 ${s.pills.guard} 枚）</b>
+        <small>消耗 1 枚护道丹，化解 82% 天雷并回复 18% 气血！</small>
+      </button>
+      <button class="choice-btn" onclick="tribAct('temper')">
+        <b>⚡ 引雷淬体（险中求道）</b>
+        <small>承受 ${s.root==='thunder'?'70%（天雷根减伤）':'105%'} 雷伤；若扛住，永久获得 攻击 +6、气血上限 +20！</small>
+      </button>
+      <button class="choice-btn" onclick="tribAct('calm')">
+        <b>☯ 凝神守道心</b>
+        <small>对【心魔幻劫】有奇效（减伤 65% 并清心魔 20），对雷劫减伤 25%。</small>
+      </button>
+    </div>
+  `;
+}
+
+window.tribAct = function(act){
+  const w = trib.waves[trib.wave];
+  const mit = (getSeason() === 3 ? .12 : 0) + (hasDestiny('ironwill') ? .15 : 0) + (s.equippedArt === 'dragonhalberd' ? .12 : 0);
+  let dmg = w.baseDmg * (1 - mit);
+  let msg = '';
+  if (act === 'guard') {
+    dmg *= .60; msg = '祭出护体灵光硬抗天雷';
+  } else if (act === 'pill') {
+    s.pills.guard--;
+    dmg *= .18;
+    trib.hp = Math.min(trib.maxHp, trib.hp + trib.maxHp * .18);
+    msg = '护道丹化作金莲光幕，消弭绝大部分天威';
+  } else if (act === 'temper') {
+    dmg *= (s.root === 'thunder' ? .70 : 1.05);
+    msg = '主动引天雷入体淬炼经脉';
+  } else if (act === 'calm') {
+    dmg *= (trib.wave === 1 ? .35 : .75);
+    if (trib.wave === 1) s.demon = Math.max(0, s.demon - 20);
+    msg = trib.wave === 1 ? '道心澄明，心魔幻象应声破碎' : '凝神守御';
+  }
+  dmg = Math.max(5, Math.round(dmg));
+  trib.hp -= dmg;
+  playTone(0, 'thunder');
+
+  if (trib.hp <= 0) {
+    stormMode = false;
+    $('overlay').hidden = true;
+    s.xp = Math.floor(getNeedXp() * .68);
+    s.hp = Math.max(1, Math.round(getMaxHp() * .25));
+    s.demon = Math.min(100, s.demon + 14);
+    addLog(`渡【${trib.nextName}大劫】惜败于${w.title}，保留七成修为，静养后再战！`, 'warn');
+    toast('渡劫失利，静养后再试！');
+    advanceMonth(1); saveState(); render();
+    return;
+  }
+
+  if (act === 'temper') {
+    s.bonusAtk += 6; s.bonusHp += 20;
+    msg += '，竟成功淬体（永久 攻+6、血+20）！';
+  }
+  trib.log = `${msg}，承受 ${dmg} 点天劫伤害。`;
+  trib.wave++;
+
+  if (trib.wave >= 3) {
+    stormMode = false;
+    $('overlay').hidden = true;
+    s.realm++; s.stage = 0; s.xp = 0;
+    s.maxLife += REALMS[s.realm].lifeBonus * 12;
+    s.demon = Math.max(0, s.demon - 18);
+    s.hp = getMaxHp();
+    playTone(0, 'chime');
+    if (s.realm === 5) {
+      s.done = true; s.ascended = true;
+      recordRun(true);
+      addLog('九霄金门大开，紫气东来三万里，你踏云飞升成就仙位！', 'event');
+      openAscendModal();
+    } else {
+      addLog(`雷云散尽，成功渡劫晋入【${REALMS[s.realm].name}期】！寿元大增！`, 'event');
+      toast(`✦ 渡劫飞跃！步入 ${REALMS[s.realm].name}期`);
+    }
+    advanceMonth(1); saveState(); render();
+  } else {
+    renderTribulation();
+  }
+};
+
+// --- Adventures (奇遇事件系统) ---
+const EVENTS = [
+  {
+    title:'古修残碑',
+    desc:'你在幽谷藤蔓间发现半截剑痕斑驳的石碑，残留着一缕上古剑意。',
+    choices:[
+      { t:'静心参悟碑文', d:'耗时一月，依据道心获取大量修为，有几率悟得神通。', run:()=>{
+        const xp = Math.round(getNeedXp() * (s.demon < 30 ? .38 : .22));
+        s.xp = Math.min(getNeedXp(), s.xp + xp);
+        let extra = '';
+        if (!s.skills.includes('ranxue') && Math.random() < .35) { s.skills.push('ranxue'); extra='，并领悟秘术【燃血秘术】！'; }
+        addLog(`参悟古修残碑，修为 +${xp}${extra}`, 'event');
+      }},
+      { t:'掘地寻宝', d:'搜寻碑下埋藏的灵石与灵草。', run:()=>{
+        const g = 24 + s.realm * 14; s.stone += g; s.herb += 4;
+        addLog(`在残碑下掘出古修储物袋，得灵石 +${g}、灵草 +4。`, 'good');
+      }}
+    ]
+  },
+  {
+    title:'受伤灵狐',
+    desc:'山涧畔一只雪白三尾灵狐被捕兽阵所伤，正哀鸣望着你。',
+    choices:[
+      { t:'以回春丹相救', d:'消耗 1 枚回春丹，结下善缘（需持有回春丹）。', need:()=>s.pills.heal>=1, run:()=>{
+        s.pills.heal--; s.herb += 9; s.demon = Math.max(0, s.demon - 15);
+        s.pills.guard += 1;
+        addLog('救治灵狐，灵狐衔来灵草 ×9 与 护道丹 ×1 报恩，道心澄明！', 'event');
+      }},
+      { t:'包扎并引灵疗伤', d:'消耗少量气血相助，获赠灵草。', run:()=>{
+        s.hp = Math.max(1, s.hp - 15); s.herb += 6; s.demon = Math.max(0, s.demon - 8);
+        addLog('渡入真气助灵狐脱险，得灵草 ×6，心魔消减。', 'good');
+      }},
+      { t:'无视离去', d:'修仙之路宜慎行，稳妥返回。', run:()=>{ addLog('未涉因果，安然归山。'); }}
+    ]
+  },
+  {
+    title:'黑市神秘丹师',
+    desc:'黑袍老者在雾林中拦住去路，袖中飘出诡异丹香：“道友，三十灵石换一瓶奇丹，敢赌否？”',
+    choices:[
+      { t:'买下奇丹（28 灵石）', d:'可能开出九转金丹或聚气丹，也可能丹毒攻心。', need:()=>s.stone>=28, run:()=>{
+        s.stone -= 28;
+        const roll = Math.random() + (hasDestiny('lucky') ? .2 : 0);
+        if (roll > .62) { s.pills.gold++; addLog('竟是失传的【九转金丹】×1！大赚！', 'event'); }
+        else if (roll > .25) { s.pills.qi += 2; addLog('开瓶乃上品【聚气丹】×2。', 'good'); }
+        else { s.demon += 15; s.hp = Math.max(1, s.hp - 25); addLog('丹药混有魔毒！气血受损且心魔 +15。', 'warn'); }
+      }},
+      { t:'抱拳谢绝', d:'不贪偏财，转身离去。', run:()=>{ s.demon = Math.max(0, s.demon - 5); addLog('克制贪念，心魔 -5。'); }}
+    ]
+  },
+  {
+    title:'雷击古灵泉',
+    desc:'雷雨劈开岩壁，露出一汪闪烁银辉的千年灵泉，蕴含狂暴雷元。',
+    choices:[
+      { t:'入泉洗髓淬体', d:'承受 20% 气血反噬，永久提升气血上限 +25、攻击 +4！', run:()=>{
+        s.hp = Math.max(1, s.hp - Math.round(getMaxHp()*.2));
+        s.bonusHp += 25; s.bonusAtk += 4;
+        addLog('忍痛于雷灵泉洗髓，筋骨蜕变（血上限 +25，攻 +4）！', 'event');
+      }},
+      { t:'取灵泉水炼丹', d:'稳妥收取灵泉精华，获得灵草 ×7、灵石 +18。', run:()=>{
+        s.herb += 7; s.stone += 18;
+        addLog('收取雷灵泉水与周边灵草，收获颇丰。', 'good');
+      }}
+    ]
+  },
+  {
+    title:'落魄剑修论道',
+    desc:'亭中一位醉酒青衫客见你经过，举壶邀你切磋论剑。',
+    choices:[
+      { t:'拔剑论道', d:'与青衫客过招，领悟剑意（攻击 +5，修为大涨）。', run:()=>{
+        const xp = Math.round(getNeedXp() * .26);
+        s.xp = Math.min(getNeedXp(), s.xp + xp); s.bonusAtk += 5;
+        addLog(`与醉剑客竹林论道，攻 +5，修为 +${xp}！`, 'event');
+      }},
+      { t:'赠灵石结交（15 灵石）', d:'或许能换得对方私藏秘卷。', need:()=>s.stone>=15, run:()=>{
+        s.stone -= 15;
+        const pool = ['jindun','huichun','pogang','lihuo'].filter(k => !s.skills.includes(k));
+        if (pool.length) {
+          const sk = pool[0]; s.skills.push(sk);
+          if (s.equippedSkills.length < 3) s.equippedSkills.push(sk);
+          addLog(`青衫客大喜，赠你秘卷习得神通【${SKILLS[sk].name}】！`, 'event');
+        } else {
+          s.core += 2; addLog('青衫客赠你珍藏妖丹 ×2！', 'good');
+        }
+      }}
+    ]
+  }
+];
+
+window.exploreRegion = function(regId){
+  if (s.done) return;
+  const reg = REGIONS[regId];
+  if (s.realm < reg.minRealm) return toast(`需达到 ${REALMS[reg.minRealm].name} 期方可探索此地！`);
+  // 65% rich narrative event, 35% ambush combat
+  if (Math.random() < (hasDestiny('lucky') ? .76 : .64)) {
+    const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+    playTone(4);
+    $('overlay').hidden = false;
+    $('modal').innerHTML = `
+      <span class="tag-pill gold">${reg.name} · 奇遇</span>
+      <h2 style="margin-top:6px">${ev.title}</h2>
+      <p class="modal-sub">${ev.desc}</p>
+      <div class="choice-list">
+        ${ev.choices.map((ch, idx) => {
+          const ok = !ch.need || ch.need();
+          return `<button class="choice-btn" ${ok?'':'disabled'} onclick="resolveEvent(${EVENTS.indexOf(ev)}, ${idx})">
+            <b>${ch.t}</b><small>${ch.d}</small>
+          </button>`;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    startCombat(regId);
+  }
+};
+
+window.resolveEvent = function(evIdx, chIdx){
+  EVENTS[evIdx].choices[chIdx].run();
+  $('overlay').hidden = true;
+  playTone(5);
+  advanceMonth(1);
+  saveState(); render();
+};
+
+// --- Interactive Ink-Wash Combat ---
+let battle = null;
+window.startCombat = function(regId){
+  if (s.done) return;
+  const reg = REGIONS[regId];
+  if (s.realm < reg.minRealm) return toast(`需达到 ${REALMS[reg.minRealm].name} 期！`);
+  const f = reg.foe;
+  const scale = 1 + s.stage * .12;
+  battle = {
+    regId, name:f.name,
+    ehp: Math.round(f.hp * scale), emax: Math.round(f.hp * scale),
+    eatk: Math.round(f.atk * scale), edef: f.def,
+    eshield: 0, eburn: 0, eweak: 0, estun: 0,
+    pattern: f.pattern, turn: 0,
+    qi: (hasDestiny('swordheart') ? 1 : 0) + (s.equippedArt === 'jadebell' ? 2 : 0),
+    pshield: 0, patkBuff: 1, ppoison: 0,
+    log: `踏入${reg.name}，迎面撞见【${f.name}】！观察敌招，见招拆招。`,
+    anim: 0, slashT: 0, foeHitT: 0, heroHitT: 0
+  };
+  playTone(0, 'sword');
+  renderBattle();
+};
+
+function getFoeIntent(){
+  const b = battle;
+  if (b.estun > 0) return { key:'stun', label:'⚡ 麻痹僵直（本回合无法行动）', dmg:0 };
+  const act = b.pattern[b.turn % b.pattern.length];
+  const atkMult = b.eweak > 0 ? .7 : 1;
+  const base = Math.max(4, Math.round(b.eatk * atkMult - getDef() * .6));
+  if (act === 'heavy') return { key:'heavy', label:`🔥 蓄势重击（预计造成 ${Math.round(base*2.1)} 伤害！宜守势）`, dmg:Math.round(base*2.1) };
+  if (act === 'shield') return { key:'shield', label:`🛡 凝结妖罡（获得护盾并普攻 ${Math.round(base*.8)}）`, dmg:Math.round(base*.8) };
+  if (act === 'poison') return { key:'poison', label:`☠ 施放毒雾（造成 ${Math.round(base*.9)} 伤害并附加中毒）`, dmg:Math.round(base*.9) };
+  return { key:'atk', label:`⚔ 妖爪猛扑（预计造成 ${base} 伤害）`, dmg:base };
+}
+
+function renderBattle(){
+  const b = battle, intent = getFoeIntent();
+  const maxHp = getMaxHp();
+  $('overlay').hidden = false;
+  const orbs = Array.from({length:5}, (_,i) => `<span class="qi-orb ${i<b.qi?'on':''}"></span>`).join('');
+  const skillBtns = s.equippedSkills.map(id => {
+    const sk = SKILLS[id];
+    const qCost = Math.max(sk.qi ? 1 : 0, sk.qi - (s.path==='thunder' && sk.qi>1 ? 1 : 0));
+    return `<button ${b.qi < qCost ? 'disabled' : ''} onclick="combatAct('skill','${id}')">
+      <b>✦ ${sk.name} <span style="color:var(--jade);font-size:12px">(${qCost}气)</span></b>
+      <small>${sk.desc}</small>
+    </button>`;
+  }).join('');
+
+  $('modal').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h2>⚔ 斗法 · ${b.name}</h2>
+      <div class="qi-orbs"><span style="font-size:12px;color:var(--ink-soft);margin-right:4px">灵气</span>${orbs}</div>
+    </div>
+    <div class="arena"><canvas id="battle-cv" width="580" height="152"></canvas></div>
+    <div class="combat-bars">
+      <div>
+        <div class="bar-row"><span>自身 ${b.pshield>0?`<b style="color:var(--jade)">(+${b.pshield}盾)</b>`:''} ${b.ppoison>0?'<b style="color:#9a3ea8">中毒</b>':''}</span><b>${Math.ceil(s.hp)} / ${maxHp}</b></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0,s.hp/maxHp*100)}%;background:linear-gradient(90deg,#25695b,#48a892)"></div></div>
+      </div>
+      <div>
+        <div class="bar-row"><span>${b.name} ${b.eshield>0?`<b>(+${b.eshield}罡)</b>`:''} ${b.eburn>0?'<b style="color:#c9502c">灼烧</b>':''}</span><b>${Math.max(0,Math.ceil(b.ehp))} / ${b.emax}</b></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.max(0,b.ehp/b.emax*100)}%;background:linear-gradient(90deg,#a93c28,#de6e4b)"></div></div>
+      </div>
+    </div>
+    <div class="intent-box"><span>${intent.label}</span><small>第 ${b.turn+1} 回合</small></div>
+    <div class="combat-log">${b.log}</div>
+    <div class="combat-skills">
+      <button onclick="combatAct('atk')"><b>⚔ 普攻斩击</b><small>造成基础伤害并聚气 +${s.path==='sword'?2:1}</small></button>
+      <button onclick="combatAct('def')"><b>🛡 运功守势</b><small>减免 75% 伤害，聚气 +2${s.path==='body'?' 并反伤回血':''}</small></button>
+      ${skillBtns}
+      <button ${s.pills.heal<1?'disabled':''} onclick="combatAct('heal')"><b>🧪 服回春丹 (余${s.pills.heal})</b><small>恢复 42% 气血${s.path==='alchemy'?'（丹修不耗回合！）':''}</small></button>
+      <button class="danger-btn" onclick="combatAct('flee')"><b>🍃 遁光撤退</b><small>脱离战斗，返回山门</small></button>
+    </div>
+  `;
+  drawBattleCanvas();
+}
+
+function drawBattleCanvas(){
+  const cv = $('battle-cv'); if (!cv || !battle) return;
+  const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+  const g = ctx.createLinearGradient(0,0,0,h);
+  g.addColorStop(0,'#e8e0cc'); g.addColorStop(1,'#d4cbb4');
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+  // Misty ink hills
+  ctx.fillStyle = 'rgba(40,76,68,.16)';
+  ctx.beginPath(); ctx.moveTo(0,h);
+  for(let x=0;x<=w;x+=20) ctx.lineTo(x, h-38-Math.sin(x/80)*18);
+  ctx.lineTo(w,h); ctx.fill();
+
+  // Ground line
+  ctx.strokeStyle = 'rgba(30,53,48,.25)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(20, h-24); ctx.lineTo(w-20, h-24); ctx.stroke();
+
+  // Hero cultivator silhouette (left)
+  ctx.save();
+  ctx.translate(135, h-26);
+  // Aura ring
+  ctx.strokeStyle = 'rgba(47,125,110,.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0,-42,34,0,Math.PI*2); ctx.stroke();
+  // Robe
+  ctx.fillStyle = '#1e4e44';
+  ctx.beginPath(); ctx.moveTo(-18,0); ctx.lineTo(-8,-46); ctx.lineTo(8,-46); ctx.lineTo(20,0); ctx.closePath(); ctx.fill();
+  // Head & Hairbun
+  ctx.fillStyle = '#283c38';
+  ctx.beginPath(); ctx.arc(0,-56,10,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(-4,-66,5,0,Math.PI*2); ctx.fill();
+  // Orbiting flying sword
+  ctx.strokeStyle = '#389987'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(22,-52); ctx.lineTo(56,-64); ctx.stroke();
+  ctx.fillStyle = '#d4a145'; ctx.beginPath(); ctx.arc(28,-54,3.5,0,Math.PI*2); ctx.fill();
+  if (battle.pshield > 0) {
+    ctx.strokeStyle = 'rgba(72,188,162,.75)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0,-34,42,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Enemy silhouette (right)
+  ctx.save();
+  ctx.translate(w - 140, h-26);
+  const aura = ctx.createRadialGradient(0,-42,8,0,-42,56);
+  aura.addColorStop(0,'rgba(169,60,40,.32)'); aura.addColorStop(1,'rgba(169,60,40,0)');
+  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0,-42,56,0,Math.PI*2); ctx.fill();
+
+  ctx.fillStyle = '#5c2620';
+  ctx.beginPath();
+  ctx.moveTo(-28,0); ctx.quadraticCurveTo(-34,-54,0,-68);
+  ctx.quadraticCurveTo(36,-54,28,0); ctx.closePath(); ctx.fill();
+  // Glowing eyes
+  ctx.fillStyle = '#ffd966';
+  ctx.beginPath(); ctx.arc(-10,-46,3.5,0,Math.PI*2); ctx.arc(4,-46,3.5,0,Math.PI*2); ctx.fill();
+  if (battle.eshield > 0) {
+    ctx.strokeStyle = 'rgba(210,120,70,.8)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0,-36,46,0,Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Slash arc visual
+  if (battle.slashT > 0) {
+    ctx.strokeStyle = '#2f9e88'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(w-145, h-64, 46, -1.1, .9); ctx.stroke();
+  }
+}
+
+window.combatAct = function(kind, skId){
+  const b = battle;
+  if (kind === 'flee') {
+    $('overlay').hidden = true;
+    addLog(`自${REGIONS[b.regId].name}催动遁光撤回。`);
+    advanceMonth(1); saveState(); render(); return;
+  }
+
+  let baseAtk = getAtk() * b.patkBuff;
+  if (getSeason() === 1) baseAtk *= 1.18;
+  if (hasDestiny('ironwill') && s.hp < getMaxHp() * .45) baseAtk *= 1.35;
+
+  let guarding = false, skipEnemy = false, msg = '';
+  const deal = (raw, pierce=0) => {
+    const crit = Math.random() < getCrit();
+    let dmg = Math.max(2, Math.round((raw - b.edef * (1 - pierce)) * (crit ? 1.65 : 1)));
+    if (b.eshield > 0) {
+      const ab = Math.min(b.eshield, dmg);
+      b.eshield -= ab; dmg -= ab;
+    }
+    b.ehp -= dmg;
+    b.slashT = 1;
+    return (crit ? '【暴击】' : '') + dmg;
+  };
+
+  if (kind === 'atk') {
+    const d = deal(baseAtk);
+    b.qi = Math.min(5, b.qi + (s.path === 'sword' ? 2 : 1));
+    msg = `挥剑直击，造成 ${d} 点伤害`;
+    if (s.equippedArt === 'frostsword' && Math.random() < .35) { b.eweak = 2; msg += '，寒霜削弱敌攻！'; }
+    playTone(0, 'sword');
+  } else if (kind === 'def') {
+    guarding = true;
+    b.qi = Math.min(5, b.qi + 2);
+    msg = '凝气守势，灵力护体';
+    if (s.path === 'body') {
+      const heal = Math.round(getMaxHp() * .09);
+      s.hp = Math.min(getMaxHp(), s.hp + heal);
+      msg += `并气血回复 ${heal}`;
+    }
+    playTone(2);
+  } else if (kind === 'heal') {
+    s.pills.heal--;
+    const h = Math.round(getMaxHp() * .42 * (s.root === 'fire' ? 1.2 : 1));
+    s.hp = Math.min(getMaxHp(), s.hp + h);
+    msg = `服下回春丹，恢复 ${h} 点气血`;
+    playTone(5);
+    if (s.path === 'alchemy') {
+      b.log = msg + '（丹修秘术：不消耗本回合！）';
+      renderBattle(); return;
+    }
+  } else if (kind === 'skill') {
+    const sk = SKILLS[skId];
+    const qCost = Math.max(sk.qi ? 1 : 0, sk.qi - (s.path==='thunder' && sk.qi>1 ? 1 : 0));
+    b.qi -= qCost;
+    const swBonus = (s.root === 'sword' && (skId==='yujian'||skId==='wanjian')) ? 1.2 : 1;
+    if (sk.type === 'atk') {
+      const d = deal(baseAtk * sk.mult * swBonus, sk.pierce || 0);
+      msg = `施展【${sk.name}】，剑气纵横造成 ${d} 点伤害！`;
+      playTone(0, 'sword');
+    } else if (sk.type === 'shield') {
+      const sh = Math.round(getMaxHp() * .28);
+      b.pshield += sh; s.hp = Math.min(getMaxHp(), s.hp + 12);
+      msg = `祭出【太乙金盾】，获得 ${sh} 点灵盾！`;
+      playTone(4);
+    } else if (sk.type === 'burn') {
+      const d = deal(baseAtk * sk.mult);
+      b.eburn = 3;
+      msg = `【离火焚天】造成 ${d} 伤害并灼烧敌身！`;
+      playTone(0, 'sword');
+    } else if (sk.type === 'break') {
+      b.eshield = 0; b.eweak = 2;
+      const d = deal(baseAtk * sk.mult, .4);
+      msg = `【破罡一指】击碎妖罡，造成 ${d} 伤害并削弱敌方！`;
+      playTone(0, 'sword');
+    } else if (sk.type === 'stun') {
+      const d = deal(baseAtk * sk.mult);
+      if (Math.random() < .52) { b.estun = 1; msg = `【九霄神雷】轰落 ${d} 伤害，雷电麻痹敌方！`; }
+      else msg = `【九霄神雷】轰落 ${d} 点伤害！`;
+      playTone(0, 'thunder');
+    } else if (sk.type === 'heal') {
+      const h = Math.round(getMaxHp() * .38);
+      s.hp = Math.min(getMaxHp(), s.hp + h); b.ppoison = 0;
+      msg = `【青木回春】回复 ${h} 气血并驱散毒素！`;
+      playTone(6);
+    } else if (sk.type === 'blood') {
+      s.hp = Math.max(1, s.hp - Math.round(s.hp * .15));
+      b.qi = Math.min(5, b.qi + 3); b.patkBuff += .25;
+      b.log = '催动【燃血秘术】，灵气 +3、战意暴涨（不耗回合）！';
+      playTone(3); renderBattle(); return;
+    }
+  }
+
+  // Burn / Furnace DoT
+  if (b.eburn > 0 || s.equippedArt === 'furnace') {
+    const bd = Math.round(getAtk() * .32);
+    b.ehp -= bd;
+    if (b.eburn > 0) b.eburn--;
+    msg += `（灼烧 -${bd}）`;
+  }
+
+  // Victory check
+  if (b.ehp <= 0) {
+    const f = REGIONS[b.regId].foe;
+    const stone = Math.round(f.stone * (getSeason() === 2 ? 1.35 : 1));
+    const core = f.core * (hasDestiny('lucky') && Math.random() < .35 ? 2 : 1);
+    s.stone += stone; s.herb += f.herb; s.core += core;
+    s.xp = Math.min(getNeedXp(), s.xp + f.xp);
+    $('overlay').hidden = true;
+    addLog(`斩杀【${b.name}】！得灵石 +${stone}、灵草 +${f.herb}、妖丹 +${core}、修为 +${f.xp}。`, 'event');
+    toast(`✦ 斗法大胜！妖丹 +${core} 灵石 +${stone}`);
+    playTone(0, 'chime');
+    advanceMonth(1); saveState(); render(); return;
+  }
+
+  // Enemy Turn
+  const intent = getFoeIntent();
+  if (b.estun > 0) {
+    b.estun--;
+    msg += '；敌方陷入麻痹无法还手！';
+  } else {
+    if (intent.key === 'shield') b.eshield += Math.round(b.emax * .16);
+    if (intent.key === 'poison') b.ppoison = 2;
+    let inc = guarding ? Math.ceil(intent.dmg * .25) : intent.dmg;
+    if (b.pshield > 0) {
+      const ab = Math.min(b.pshield, inc); b.pshield -= ab; inc -= ab;
+    }
+    s.hp -= inc;
+    msg += `；敌方反击造成 ${inc} 伤害`;
+    // Thorns reflect
+    if ((s.equippedArt === 'turtleshell' || (guarding && s.path === 'body')) && inc > 0) {
+      const ref = Math.max(3, Math.round(intent.dmg * .24));
+      b.ehp -= ref; msg += `（反伤 ${ref}）`;
+    }
+  }
+  if (b.ppoison > 0) {
+    const pd = Math.round(getMaxHp() * .06); s.hp -= pd; b.ppoison--;
+    msg += `，毒发 -${pd}`;
+  }
+  if (b.eweak > 0) b.eweak--;
+  b.turn++;
+
+  if (s.hp <= 0) {
+    s.hp = Math.max(1, Math.round(getMaxHp() * .15));
+    const lost = Math.floor(s.stone * .18);
+    s.stone -= lost; s.demon = Math.min(100, s.demon + 10);
+    $('overlay').hidden = true;
+    addLog(`不敌【${b.name}】负伤退走，遗失 ${lost} 灵石，心魔 +10。`, 'warn');
+    toast('负伤败退，先回洞府修养！');
+    advanceMonth(1); saveState(); render(); return;
+  }
+  b.log = msg + '。';
+  renderBattle();
+};
+
+// --- Origin Selection & Utility Modals ---
+window.closeModal = () => { $('overlay').hidden = true; };
+let draft = null;
+window.openOriginModal = function(){
+  const shuffle = arr => [...arr].sort(() => Math.random() - .5);
+  draft = {
+    root: ROOTS[0].id,
+    pool: shuffle(DESTINIES).slice(0, 6),
+    picked: [],
+    rerolls: 3
+  };
+  renderOrigin();
+}
+function renderOrigin(){
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <span class="tag-pill gold">初入仙途 · 择定命格</span>
+    <h2 style="margin-top:6px">问山择道</h2>
+    <p class="modal-sub">择一先天灵根，并自气运池中挑选 <b>2 项先天气运</b>，开启你的百年飞升之路。</p>
+    <div class="sub-title">一、选择先天灵根</div>
+    <div class="pick-grid">
+      ${ROOTS.map(r => `
+        <div class="pick-card ${draft.root===r.id?'sel':''}" onclick="pickRoot('${r.id}')">
+          <b>${r.name} <span class="tag-pill" style="font-size:10px">${r.tag}</span></b>
+          <small>${r.desc}</small>
+        </div>
+      `).join('')}
+    </div>
+    <div class="sub-title" style="justify-content:space-between">
+      <span>二、选择先天气运（已选 ${draft.picked.length} / 2）</span>
+      <button style="padding:3px 10px;font-size:12px" ${draft.rerolls<=0?'disabled':''} onclick="rerollDestiny()">🎲 重摇气运 (余${draft.rerolls})</button>
+    </div>
+    <div class="pick-grid">
+      ${draft.pool.map(d => `
+        <div class="pick-card ${draft.picked.includes(d.id)?'sel':''}" onclick="pickDestiny('${d.id}')">
+          <b>${d.name}</b><small>${d.desc}</small>
+        </div>
+      `).join('')}
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+      <button class="primary" ${draft.picked.length<2?'disabled':''} onclick="beginJourney()">踏入青岚山 →</button>
+    </div>
+  `;
+}
+window.pickRoot = id => { draft.root = id; playTone(2); renderOrigin(); };
+window.pickDestiny = id => {
+  const i = draft.picked.indexOf(id);
+  if (i >= 0) draft.picked.splice(i, 1);
+  else if (draft.picked.length < 2) draft.picked.push(id);
+  playTone(4); renderOrigin();
+};
+window.rerollDestiny = () => {
+  if (draft.rerolls <= 0) return;
+  draft.rerolls--; draft.picked = [];
+  draft.pool = [...DESTINIES].sort(() => Math.random() - .5).slice(0, 6);
+  playTone(1); renderOrigin();
+};
+window.beginJourney = () => {
+  s = createFreshState(draft.root, draft.picked);
+  $('overlay').hidden = true;
+  playTone(0, 'chime');
+  saveState(); render();
+};
+
+function openAscendModal(){
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <span class="tag-pill gold">大道已成 · 羽化飞升</span>
+    <h2 style="margin-top:6px">踏云登仙</h2>
+    <p class="modal-sub">历时 ${fmtDate()}（共 ${s.month} 月），你以【${getRoot().name}】渡过九霄重劫，白日飞升！已铭刻于轮回碑，功德 +3。</p>
+    <button class="primary" style="width:100%" onclick="openOriginModal()">再入轮回 · 开辟新世</button>
+  `;
+}
+
+window.openLegacy = function(){
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <h2>轮回碑</h2>
+    <p class="modal-sub">历世修行 ${meta.runs} 次 · 成功飞升 ${meta.ascensions} 次 · 累计功德 <b style="color:var(--gold)">${meta.merit}</b>${meta.merit>=2?'（已激活功德庇佑：新世初始寿元 +10年！）':''}</p>
+    <div class="chronicle" style="max-height:240px">
+      ${meta.records.length ? meta.records.map(r => `<div class="log-item"><span class="log-tag ${r.ascended?'event':''}">${r.ascended?'飞升':'坐化'}</span><div><b>${r.realm}</b> · ${r.root}<span class="log-date">历时 ${r.date}</span></div></div>`).join('') : '<p class="modal-sub">尚无往世记录。</p>'}
+    </div>
+    <button class="primary" style="width:100%;margin-top:14px" onclick="closeModal()">合上轮回碑</button>
+  `;
+};
+
+window.openHelp = function(){
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <h2>问道指南</h2>
+    <p class="modal-sub">在寿元耗尽前，历经 <b>炼气 → 筑基 → 金丹 → 元婴 → 化神</b> 五大境，最终渡劫飞升。</p>
+    <ul style="padding-left:18px;font-size:13.5px;line-height:1.8;color:var(--ink-soft)" class="sans">
+      <li><b>四季天时</b>：春增药草、夏增攻与丹火、秋增灵石与折扣、冬增吐纳与抗雷。</li>
+      <li><b>心魔与顿悟</b>：频繁打坐或败退会滋生心魔；保持低心魔可触发高倍率【顿悟】，且大幅减轻渡劫第二重【心魔幻劫】伤害。</li>
+      <li><b>三重雷劫</b>：每一大境圆满后需亲历三重天劫，可祭法宝、服护道丹，或险中求道【引雷淬体】换取永久属性！</li>
+      <li><b>洞府与坊市</b>：药园可种灵草按月收获；坊市每季刷新秘卷、妖丹与延寿灵桃。</li>
+    </ul>
+    <button class="primary" style="width:100%" onclick="closeModal()">明悟大道</button>
+  `;
+};
+
+window.confirmReset = function(){
+  $('overlay').hidden = false;
+  $('modal').innerHTML = `
+    <h2>兵解重修</h2>
+    <p class="modal-sub">确定舍弃当前修为，重新择定灵根与先天气运开启新一世？</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button onclick="closeModal()">暂不重修</button>
+      <button class="danger-btn" onclick="openOriginModal()">确认重修</button>
+    </div>
+  `;
+};
+
+window.toggleSound = function(){
+  soundOn = !soundOn;
+  $('btn-sound').textContent = soundOn ? '🔊 古琴音效' : '🔇 静音';
+  if (soundOn) playTone(4);
+};
+
+// --- Main Render ---
+function render(){
+  if (!s) return;
+  const q = getSeason(), maxHp = getMaxHp(), need = getNeedXp();
+  const stageStr = REALMS[s.realm].stages[s.stage] || '';
+  const pathObj = PATHS.find(x => x.id === s.path);
+  const remYears = Math.max(0, Math.ceil((s.maxLife - s.month) / 12));
+
+  $('hero').innerHTML = `
+    <div class="hero-top">
+      <span>${fmtDate()} · ${SEASONS[q].name}季</span>
+      <span class="tag-pill">${getRoot().name}</span>
+      ${pathObj ? `<span class="tag-pill gold">${pathObj.name}</span>` : '<span class="tag-pill">散修</span>'}
+      ${s.demon >= 50 ? '<span class="tag-pill red">心魔滋生</span>' : ''}
+    </div>
+    <div class="realm-title">
+      <h2>${REALMS[s.realm].name}</h2>
+      <span class="realm-sub">${stageStr}</span>
+    </div>
+    <div class="bars">
+      <div>
+        <div class="bar-row"><span>气血</span><b>${Math.ceil(s.hp)} / ${maxHp}</b></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,s.hp/maxHp*100)}%;background:linear-gradient(90deg,#a93c28,#da6e52)"></div></div>
+      </div>
+      <div>
+        <div class="bar-row"><span>修为</span><b>${s.xp} / ${need}</b></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,s.xp/need*100)}%;background:linear-gradient(90deg,#1f584d,#439d88)"></div></div>
+      </div>
+      <div>
+        <div class="bar-row"><span>心魔（越低越易顿悟）</span><b>${s.demon} / 100</b></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${s.demon}%;background:linear-gradient(90deg,#8d6cab,#6c2e7c)"></div></div>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <span>攻 <b>${getAtk()}</b></span>
+      <span>防 <b>${getDef()}</b></span>
+      <span>暴击 <b>${Math.round(getCrit()*100)}%</b></span>
+      <span>余寿 <b>${remYears} 年</b></span>
+    </div>
+  `;
+
+  $('ribbon').innerHTML = `
+    <span>💎 灵石 <b>${s.stone}</b></span>
+    <span>🌿 灵草 <b>${s.herb}</b></span>
+    <span>🔮 妖丹 <b>${s.core}</b></span>
+    <span>🧪 回春/聚气/清心/护道 <b>${s.pills.heal}/${s.pills.qi}/${s.pills.calm}/${s.pills.guard}</b></span>
+    <span>⚔ 法宝 <b>${getArt() ? getArt().name : '未装备'}</b></span>
+  `;
+
+  const tabNames = ['洞府', '游历', '丹器', '功法', '坊市'];
+  $('tabs').innerHTML = tabNames.map((n,i) => `<button class="${activeTab===i?'active':''}" onclick="setTab(${i})">${n}</button>`).join('');
+
+  if (s.done) {
+    $('tab-body').innerHTML = `
+      <div style="text-align:center;padding:28px 12px">
+        <h2>${s.ascended ? '✦ 羽化飞升 · 名登仙籍' : '🕯 寿元已尽 · 尘归青岚'}</h2>
+        <p class="modal-sub">此世共历 ${fmtDate()}，止步于【${REALMS[s.realm].name}·${stageStr}】。</p>
+        <button class="primary" onclick="openOriginModal()">再入轮回 · 开辟新世</button>
+      </div>`;
+  } else if (activeTab === 0) {
+    renderSanctuary(q, need);
+  } else if (activeTab === 1) {
+    renderWorld();
+  } else if (activeTab === 2) {
+    renderCraft();
+  } else if (activeTab === 3) {
+    renderDao();
+  } else {
+    renderMarket();
+  }
+
+  // Sidebar Profile & Chronicle
+  $('profile-box').innerHTML = `
+    <div class="sub-title" style="margin-top:0">命格与灵根</div>
+    <div><b>${getRoot().name}</b>：<span class="sans" style="color:var(--ink-soft)">${getRoot().desc}</span></div>
+    <div class="trait-list">
+      ${s.destinies.map(id => {
+        const d = DESTINIES.find(x => x.id === id);
+        return `<span class="tag-pill gold" title="${d.desc}">✦ ${d.name}</span>`;
+      }).join('')}
+    </div>
+    <div style="margin-top:9px;font-size:12px;color:var(--ink-soft)" class="sans">
+      聚灵阵 Lv.${s.arrayLvl} · 丹火炉 Lv.${s.furnaceLvl} · 淬体 Lv.${s.bodyLvl}
+    </div>
+  `;
+
+  $('chronicle').innerHTML = s.log.map(item => `
+    <div class="log-item">
+      <span class="log-tag ${item.k}">${item.k==='event'?'机缘':item.k==='warn'?'凶险':item.k==='good'?'精进':'纪事'}</span>
+      <div>${item.t}<span class="log-date">${item.d}</span></div>
+    </div>
+  `).join('');
+}
+
+window.setTab = i => { activeTab = i; playTone(1); render(); };
+
+function renderSanctuary(q, need){
+  const canBreak = s.xp >= need && s.realm < 5;
+  const isMajor = s.stage === 3;
+  const nextTitle = isMajor ? `渡劫晋阶 · ${REALMS[s.realm+1].name}期` : `破境 · ${REALMS[s.realm].name}${REALMS[s.realm].stages[s.stage+1]}`;
+  const arrayCost = 24 + s.arrayLvl * 18;
+  const bodyCost = 22 + s.bodyLvl * 16;
+
+  $('tab-body').innerHTML = `
+    <div class="season-tip">
+      <span>🌿 <b>${SEASONS[q].name}季天时</b>：${SEASONS[q].desc}</span>
+    </div>
+    <div class="action-grid">
+      <button class="act-card" onclick="doAction('meditate')">
+        <div class="act-head"><span>🧘 打坐吐纳</span><span class="cost">耗时 1 月</span></div>
+        <small>吸纳灵气提升修为，低心魔时有几率触发【顿悟】双倍收益。</small>
+      </button>
+      <button class="act-card" onclick="doAction('calm')">
+        <div class="act-head"><span>🍵 静心悟道</span><span class="cost">耗时 1 月</span></div>
+        <small>清除心魔并回满气血，心境澄明时常有灵光一闪。</small>
+      </button>
+      <button class="act-card" onclick="doAction('gather')">
+        <div class="act-head"><span>🌿 山间采药</span><span class="cost">耗时 1 月</span></div>
+        <small>采集山林灵草，春季额外丰收 40%。</small>
+      </button>
+      <button class="act-card" onclick="doAction('bounty')">
+        <div class="act-head"><span>📜 宗门悬赏</span><span class="cost">耗时 1 月</span></div>
+        <small>护送灵舟赚取丰厚灵石（秋季 +35%），略耗气血。</small>
+      </button>
+    </div>
+
+    <div class="breakthrough-box">
+      <div>
+        <b>${isMajor ? '⚡ ' : '✦ '}${nextTitle}</b>
+        <div class="sans" style="font-size:12.5px;color:#7a5822">${isMajor ? '圆满大劫需亲历三重天雷，建议备好护道丹并压低心魔。' : '修为圆满后可直接破境，无雷劫风险。'}</div>
+      </div>
+      <button class="${isMajor?'gold-btn':'primary'}" ${canBreak?'':'disabled'} onclick="attemptBreakthrough()">${canBreak ? (isMajor ? '引动雷劫' : '立即破境') : `需修为 ${need}`}</button>
+    </div>
+
+    <div class="sub-title">洞府灵药园（种下后随月份生长，不耗行动）</div>
+    <div class="garden-grid">
+      ${s.plots.map((pl, idx) => {
+        if (!pl) {
+          return `<div class="plot-card">
+            <b>灵田 ${idx+1} · 空闲</b>
+            <small class="sans" style="color:var(--ink-soft)">择种培育：</small>
+            ${SEEDS.map(sd => `<button onclick="plantPlot(${idx},'${sd.id}')">${sd.name} (${sd.cost}石/${sd.months}月)</button>`).join('')}
+          </div>`;
+        }
+        const sd = SEEDS.find(x => x.id === pl.id);
+        return `<div class="plot-card ${pl.left<=0?'ready':''}">
+          <b>${sd.name}</b>
+          <small class="sans" style="color:var(--ink-soft)">${sd.desc}</small>
+          ${pl.left<=0
+            ? `<button class="primary" onclick="harvestPlot(${idx})">✦ 立即采收</button>`
+            : `<span class="tag-pill">尚需 ${pl.left} 月成熟</span>`}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="sub-title">洞府设施升级（不耗时）</div>
+    <div class="action-grid">
+      <button class="act-card" style="min-height:68px" onclick="doAction('upgradeArray')">
+        <div class="act-head"><span>阵法 · 聚灵阵 Lv.${s.arrayLvl}</span><span class="cost">${arrayCost} 灵石</span></div>
+        <small>吐纳修为 +9，且每月自动聚灵 +6。</small>
+      </button>
+      <button class="act-card" style="min-height:68px" onclick="doAction('temperBody')">
+        <div class="act-head"><span>灵泉 · 淬体 Lv.${s.bodyLvl}</span><span class="cost">${bodyCost} 灵石</span></div>
+        <small>气血上限 +20，防御 +3。</small>
+      </button>
+    </div>
+  `;
+}
+
+function renderWorld(){
+  $('tab-body').innerHTML = `
+    <div class="season-tip">
+      <span>🗺 <b>山海游历</b>：每次云游或斩妖耗时 1 月。云游可触发随机奇遇，斩妖必得妖丹与战利品。</span>
+      <button ${s.pills.heal<1?'disabled':''} onclick="usePill('heal')">服回春丹 (${s.pills.heal})</button>
+    </div>
+    <div class="region-list">
+      ${REGIONS.map(r => {
+        const locked = s.realm < r.minRealm;
+        return `<div class="region-card ${locked?'locked':''}">
+          <div class="region-info">
+            <b>${r.name}</b> <span class="tag-pill">${REALMS[r.minRealm].name}期解锁</span>
+            <p>${r.desc}</p>
+            <p style="color:var(--red)">盘踞妖物：${r.foe.name}（气血 ~${r.foe.hp} · 掉落妖丹 ×${r.foe.core}）</p>
+          </div>
+          <div class="region-btns">
+            <button class="primary" ${locked?'disabled':''} onclick="exploreRegion(${r.id})">☁ 云游奇遇</button>
+            <button ${locked?'disabled':''} onclick="startCombat(${r.id})">⚔ 斩妖取丹</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderCraft(){
+  const disc = hasDestiny('pillgod') ? 1 : 0;
+  const fCost = 26 + s.furnaceLvl * 20;
+  const qRate = Math.round(getAlchemyQualityChance() * 100);
+  $('tab-body').innerHTML = `
+    <div class="season-tip">
+      <span>🔥 <b>丹鼎炼器</b>：当前极品成丹率 <b>${qRate}%</b>（极品触发双倍出炉）。炼丹与锻器均不耗月。</span>
+      <button onclick="doAction('upgradeFurnace')">升级丹炉 Lv.${s.furnaceLvl} (${fCost}石)</button>
+    </div>
+    <div class="sub-title">丹炉炼制与服用</div>
+    <div class="equip-grid">
+      <div class="item-card">
+        <div><b>回春丹 (持有 ${s.pills.heal})</b><small>恢复 42% 最大气血，斗法与游历必备。</small></div>
+        <div class="item-foot"><span class="cost">${Math.max(1,3-disc)} 灵草</span><div><button onclick="craftPill('heal')">炼制</button> <button ${!s.pills.heal?'disabled':''} onclick="usePill('heal')">服用</button></div></div>
+      </div>
+      <div class="item-card">
+        <div><b>聚气丹 (持有 ${s.pills.qi})</b><small>直接增加大量修为（略增 4 心魔）。</small></div>
+        <div class="item-foot"><span class="cost">${Math.max(1,4-disc)}草 6石</span><div><button onclick="craftPill('qi')">炼制</button> <button ${!s.pills.qi?'disabled':''} onclick="usePill('qi')">服用</button></div></div>
+      </div>
+      <div class="item-card">
+        <div><b>清心丹 (持有 ${s.pills.calm})</b><small>瞬间净化 35 点心魔，助你稳渡心魔劫。</small></div>
+        <div class="item-foot"><span class="cost">${Math.max(1,4-disc)}草 4石</span><div><button onclick="craftPill('calm')">炼制</button> <button ${!s.pills.calm?'disabled':''} onclick="usePill('calm')">服用</button></div></div>
+      </div>
+      <div class="item-card">
+        <div><b>护道丹 (持有 ${s.pills.guard})</b><small>渡劫时服用，可化解 82% 天雷威能！</small></div>
+        <div class="item-foot"><span class="cost">${Math.max(1,6-disc)}草 12石</span><div><button onclick="craftPill('guard')">炼制</button></div></div>
+      </div>
+      <div class="item-card">
+        <div><b>九转金丹 (持有 ${s.pills.gold})</b><small>永久 攻+4、血上限+24、延寿 5 年！</small></div>
+        <div class="item-foot"><span class="cost">${Math.max(2,10-disc)}草 28石 1妖丹</span><div><button onclick="craftPill('gold')">炼制</button> <button ${!s.pills.gold?'disabled':''} onclick="usePill('gold')">服用</button></div></div>
+      </div>
+    </div>
+
+    <div class="sub-title">本命法宝锻造（需妖丹，可自由切换装备）</div>
+    <div class="equip-grid">
+      ${ARTIFACTS.map(a => {
+        const owned = s.artifacts.includes(a.id);
+        const eq = s.equippedArt === a.id;
+        return `<div class="item-card ${eq?'equipped':''}">
+          <div><b>${a.name} ${eq?'<span class="tag-pill">已装备</span>':''}</b><small>${a.desc}</small></div>
+          <div class="item-foot">
+            <span class="cost">${owned ? '已炼成' : `${a.stone}石 ${a.core}妖丹 (${REALMS[a.req].name})`}</span>
+            <button class="${eq?'':'primary'}" ${eq?'disabled':''} onclick="forgeArtifact('${a.id}')">${eq?'祭炼中':owned?'装备':'锻造'}</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderDao(){
+  const swCost = s.path === null ? '首次免费' : '转修 40 灵石';
+  $('tab-body').innerHTML = `
+    <div class="sub-title" style="margin-top:0">择定大道流派（${swCost}）</div>
+    <div class="equip-grid">
+      ${PATHS.map(pt => {
+        const active = s.path === pt.id;
+        return `<div class="item-card ${active?'equipped':''}">
+          <div><b>${pt.name} ${active?'<span class="tag-pill">本命大道</span>':''}</b><small>${pt.desc}</small></div>
+          <div class="item-foot"><span></span><button class="${active?'':'primary'}" ${active?'disabled':''} onclick="choosePath('${pt.id}')">${active?'修习中':'入此大道'}</button></div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="sub-title">斗法神通装配（已装配 ${s.equippedSkills.length} / 3）</div>
+    <div class="equip-grid">
+      ${s.skills.map(id => {
+        const sk = SKILLS[id], eq = s.equippedSkills.includes(id);
+        return `<div class="item-card ${eq?'equipped':''}">
+          <div><b>✦ ${sk.name} <span class="tag-pill">${sk.qi} 灵气</span></b><small>${sk.desc}</small></div>
+          <div class="item-foot"><span></span><button onclick="toggleSkill('${id}')">${eq?'卸下':'装配'}</button></div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderMarket(){
+  $('tab-body').innerHTML = `
+    <div class="season-tip">
+      <span>🏮 <b>青岚坊市</b>：每换季（每 3 月）刷新奇珍异宝、古法残卷与延寿灵桃。</span>
+    </div>
+    <div class="equip-grid">
+      ${s.market.map((it, idx) => `
+        <div class="item-card">
+          <div><b>${it.name}</b><small>${it.desc}</small></div>
+          <div class="item-foot">
+            <span class="cost">${it.cost} 灵石</span>
+            <button class="primary" ${it.bought || s.stone < it.cost ? 'disabled' : ''} onclick="buyMarket(${idx})">${it.bought ? '已售罄' : '购买'}</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// --- Living Ink-Wash Landscape Canvas Animation ---
+const lcv = $('landscape'), lc = lcv.getContext('2d');
+const clouds = Array.from({length:7}, (_,i)=>({ x:i*220, y:36+Math.random()*90, w:110+Math.random()*90, sp:6+Math.random()*8 }));
+const flakes = Array.from({length:36}, ()=>({ x:Math.random()*1200, y:Math.random()*320, r:2+Math.random()*3, sp:12+Math.random()*22, ph:Math.random()*6.28 }));
+const birds = Array.from({length:5}, (_,i)=>({ x:720+i*62, y:56+(i%3)*22, ph:i*1.3 }));
+
+let lt = 0, lastFrame = 0;
+function drawLandscape(ts){
+  const dt = Math.min(.05, (ts - lastFrame)/1000 || .016);
+  lastFrame = ts; lt += dt;
+  const W = lcv.width, H = lcv.height;
+  const q = s ? getSeason() : 0;
+  const realm = s ? s.realm : 0;
+
+  // Sky gradient shifts with Realm & Storm
+  const sky = lc.createLinearGradient(0, 0, 0, H);
+  if (stormMode) {
+    sky.addColorStop(0, '#1f2336'); sky.addColorStop(1, '#4c4f66');
+  } else if (realm >= 4) {
+    sky.addColorStop(0, '#e8d8b7'); sky.addColorStop(1, '#f4ecdb');
+  } else if (realm >= 2) {
+    sky.addColorStop(0, '#e5dfec'); sky.addColorStop(1, '#f3ecda');
+  } else {
+    sky.addColorStop(0, q===3 ? '#dde6ea' : '#efe7d4'); sky.addColorStop(1, '#f8f3e6');
+  }
+  lc.fillStyle = sky; lc.fillRect(0, 0, W, H);
+
+  // Sun / Golden Dao Halo
+  const sunX = 910, sunY = 82;
+  if (!stormMode) {
+    const sg = lc.createRadialGradient(sunX, sunY, 10, sunX, sunY, 85 + realm*10);
+    sg.addColorStop(0, realm >= 3 ? 'rgba(220,165,65,.88)' : 'rgba(196,86,56,.88)');
+    sg.addColorStop(.52, realm >= 3 ? 'rgba(220,165,65,.22)' : 'rgba(196,86,56,.12)');
+    sg.addColorStop(1, 'rgba(220,165,65,0)');
+    lc.fillStyle = sg; lc.beginPath(); lc.arc(sunX, sunY, 85 + realm*10, 0, Math.PI*2); lc.fill();
+    lc.fillStyle = realm >= 3 ? '#d49a3a' : '#c6583b';
+    lc.beginPath(); lc.arc(sunX, sunY, 38, 0, Math.PI*2); lc.fill();
+  }
+
+  // Drifting ink clouds
+  lc.fillStyle = stormMode ? 'rgba(30,32,52,.45)' : 'rgba(255,252,244,.52)';
+  for (const cl of clouds) {
+    cl.x = (cl.x + cl.sp * dt) % (W + 240);
+    const cx = cl.x - 120;
+    lc.beginPath();
+    lc.ellipse(cx, cl.y, cl.w*.5, 16, 0, 0, Math.PI*2);
+    lc.ellipse(cx + cl.w*.25, cl.y - 8, cl.w*.34, 14, 0, 0, Math.PI*2);
+    lc.fill();
+  }
+
+  // Layered 青绿山水 mountains
+  const palettes = stormMode
+    ? ['#596175','#434b5e','#30374a','#202636']
+    : q === 3
+    ? ['#ccd6d6','#a6bcbe','#6f9296','#3c6066']
+    : ['#d5d8c8','#b0c2b4','#6f958a','#2b574e'];
+
+  palettes.forEach((col, j) => {
+    lc.fillStyle = col;
+    lc.beginPath(); lc.moveTo(0, H);
+    for (let x = 0; x <= W; x += 18) {
+      const peak = j === 2 ? -86 * Math.exp(-(((x - 1030)/125)**2)) : 0;
+      const y = 135 + j * 42 + Math.sin(x / (140 - j*16) + j*2.1) * (42 - j*5) + Math.cos(x/55 + j) * 12 + peak;
+      lc.lineTo(x, y);
+    }
+    lc.lineTo(W, H); lc.closePath(); lc.fill();
+
+    // Mountain pavilion / pagoda on peak (layer 2)
+    if (j === 2) {
+      const px = 1030, py = 128;
+      // Spiritual aura around pagoda scaling with Realm
+      if (realm >= 1 && !stormMode) {
+        const ag = lc.createRadialGradient(px, py-22, 4, px, py-22, 48 + realm*12);
+        ag.addColorStop(0, 'rgba(240,205,115,.42)'); ag.addColorStop(1, 'rgba(240,205,115,0)');
+        lc.fillStyle = ag; lc.beginPath(); lc.arc(px, py-22, 48 + realm*12, 0, Math.PI*2); lc.fill();
+      }
+      lc.fillStyle = '#1b3832';
+      lc.fillRect(px-13, py-46, 26, 62);
+      for (let k=0; k<3; k++) {
+        const rw = 24 + k*6, ry = py - 52 + k*16;
+        lc.beginPath(); lc.moveTo(px, ry-11); lc.lineTo(px+rw, ry+6); lc.lineTo(px-rw, ry+6); lc.closePath(); lc.fill();
+      }
+      lc.fillRect(px-1.5, py-76, 3, 24);
+    }
+  });
+
+  // Flying cranes
+  lc.strokeStyle = stormMode ? '#d8dced' : '#25423c'; lc.lineWidth = 1.6;
+  for (const b of birds) {
+    const bx = ((b.x - lt * 20) % (W + 100) + W + 100) % (W + 100) - 50;
+    const flap = Math.sin(lt * 5 + b.ph) * 4;
+    lc.beginPath();
+    lc.moveTo(bx - 10, b.y + flap); lc.quadraticCurveTo(bx - 4, b.y - 4, bx, b.y);
+    lc.quadraticCurveTo(bx + 4, b.y - 4, bx + 10, b.y + flap);
+    lc.stroke();
+  }
+
+  // Seasonal particles (petals / fireflies / maple / snow) + Qi motes
+  for (const f of flakes) {
+    f.y = (f.y + f.sp * dt) % H;
+    const fx = f.x + Math.sin(lt * 1.4 + f.ph) * 24;
+    if (q === 0) lc.fillStyle = 'rgba(235,165,175,.72)';
+    else if (q === 1) lc.fillStyle = 'rgba(230,220,120,.65)';
+    else if (q === 2) lc.fillStyle = 'rgba(196,88,48,.68)';
+    else lc.fillStyle = 'rgba(255,255,255,.82)';
+    lc.beginPath(); lc.arc(fx, f.y, f.r, 0, Math.PI*2); lc.fill();
+  }
+
+  // Tribulation lightning flash!
+  if (stormMode && Math.sin(lt * 9) > .82) {
+    lc.strokeStyle = 'rgba(225,205,255,.92)'; lc.lineWidth = 2.6;
+    lc.beginPath();
+    let lx = 1030, ly = 0; lc.moveTo(lx, ly);
+    for (let k=0; k<5; k++) { lx += (Math.random()-.5)*46; ly += 32; lc.lineTo(lx, ly); }
+    lc.stroke();
+  }
+
+  requestAnimationFrame(drawLandscape);
+}
+
+// --- Boot ---
+loadState();
+if (!s || s.ver !== 3) {
+  s = createFreshState('sword', ['swordheart', 'calm']);
+  render();
+  openOriginModal();
+} else {
+  render();
+}
+requestAnimationFrame(drawLandscape);
+})();
+</script>
+</body>
+</html>

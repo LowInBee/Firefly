@@ -82,6 +82,12 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				external: true,
 				icon: "material-symbols:rocket-launch",
 			},
+			{
+				name: "问山志 · 修仙模拟器",
+				url: "/games/xiuxian-simulator/",
+				external: true,
+				icon: "material-symbols:self-improvement",
+			},
 		],
 	});
 
