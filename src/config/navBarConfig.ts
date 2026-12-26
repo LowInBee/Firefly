@@ -56,6 +56,14 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
+	// 小游戏
+	links.push({
+		name: "霓虹幸存者",
+		url: "/games/neon-survivor/",
+		external: true,
+		icon: "material-symbols:sports-esports",
+	});
+
 	// 关于及其子菜单
 	links.push({
 		name: "关于",

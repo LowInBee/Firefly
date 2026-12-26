@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>NEON SURVIVOR // 霓虹幸存者</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-pagefind-ignore>
+  <div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Top HUD -->
+    <div id="hud" class="hidden">
+      <div class="xp-bar-wrap">
+        <div id="xp-bar-fill" class="xp-bar-fill"></div>
+        <div class="xp-bar-meta">
+          <span id="hud-level">LV. 1</span>
+          <span id="hud-xp-text">0 / 12 XP</span>
+        </div>
+      </div>
+
+      <div class="hud-row">
+        <div class="hud-left">
+          <div class="stat-pill hp-pill">
+            <span class="pill-label">HP</span>
+            <div class="mini-bar">
+              <div id="hp-bar-fill" class="mini-bar-fill hp-fill"></div>
+            </div>
+            <span id="hud-hp-text" class="pill-value">100 / 100</span>
+          </div>
+          <div class="stat-pill dash-pill">
+            <span class="pill-label">闪避</span>
+            <div class="mini-bar">
+              <div id="dash-bar-fill" class="mini-bar-fill dash-fill"></div>
+            </div>
+            <span id="hud-dash-text" class="pill-value">1/1 READY</span>
+          </div>
+          <div class="stat-meta-row">
+            <span class="meta-badge">👻 闪避率 <strong id="hud-dodge-chance">6%</strong></span>
+            <span class="meta-badge">🔭 视野 <strong id="hud-fov">1.00x</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-timer" class="timer-display">00:00</div>
+          <div id="hud-wave" class="wave-badge">WAVE 1</div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-chip">
+            <span class="chip-label">击杀</span>
+            <span id="hud-kills" class="chip-value">0</span>
+          </div>
+          <div class="stat-chip">
+            <span class="chip-label">分数</span>
+            <span id="hud-score" class="chip-value">0</span>
+          </div>
+          <button id="btn-fov" class="icon-btn" title="切换视野倍率 (V / 鼠标滚轮)">🔭 视野</button>
+          <button id="btn-aim-mode" class="icon-btn" title="切换瞄准模式 (R)">自动瞄准</button>
+          <button id="btn-mute" class="icon-btn" title="静音切换 (M)">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="暂停 (P / Esc)">⏸</button>
+        </div>
+      </div>
+
+      <!-- Boss HP Bar -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-title-row">
+          <div class="boss-id-group">
+            <span id="boss-name">OMEGA OVERLORD</span>
+            <span id="boss-phase-tag" class="boss-phase-tag">锁定追踪</span>
+          </div>
+          <span id="boss-hp-text">100%</span>
+        </div>
+        <div class="boss-bar">
+          <div id="boss-bar-fill" class="boss-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Active Weapons & Passives Dock -->
+      <div id="loadout-dock" class="loadout-dock"></div>
+
+      <!-- Toast / Banner -->
+      <div id="event-banner" class="event-banner hidden"></div>
+    </div>
+
+    <!-- Start Overlay -->
+    <div id="screen-start" class="overlay-screen">
+      <div class="panel start-panel">
+        <div class="title-eyebrow">CYBERNETIC BULLET-HEAVEN ROGUELITE</div>
+        <h1 class="game-title">NEON SURVIVOR</h1>
+        <p class="game-subtitle">霓虹幸存者 · 割草弹幕肉鸽生存</p>
+
+        <div class="difficulty-row" role="radiogroup" aria-label="选择难度">
+          <button class="diff-btn" data-diff="chill">
+            <strong>轻松模式</strong>
+            <span>敌人更柔和 · 适合解压割草</span>
+          </button>
+          <button class="diff-btn active" data-diff="standard">
+            <strong>标准模式</strong>
+            <span>均衡成长 · 经典肉鸽体验</span>
+          </button>
+          <button class="diff-btn" data-diff="overdrive">
+            <strong>超频模式</strong>
+            <span>高密度弹幕 · 极限操作挑战</span>
+          </button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item"><kbd>W A S D</kbd> / <kbd>↑ ↓ ← →</kbd> 移动</div>
+          <div class="control-item"><kbd>Space</kbd> / <kbd>Shift</kbd> 相位闪避（擦弹触发完美闪避）</div>
+          <div class="control-item"><kbd>V</kbd> / <kbd>滚轮</kbd> 放大缩小视野</div>
+          <div class="control-item"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选升级 · <kbd>E</kbd> 刷新 · <kbd>P</kbd> 暂停</div>
+        </div>
+
+        <div id="best-record-box" class="best-record-box hidden">
+          <span>最高存活：<strong id="best-time">00:00</strong></span>
+          <span>最高击杀：<strong id="best-kills">0</strong></span>
+          <span>最高分数：<strong id="best-score">0</strong></span>
+        </div>
+
+        <button id="btn-start" class="primary-btn">启动矩阵 · 开始游戏</button>
+      </div>
+    </div>
+
+    <!-- Level-Up Upgrade Modal -->
+    <div id="screen-upgrade" class="overlay-screen hidden">
+      <div class="panel upgrade-panel">
+        <div class="upgrade-header">
+          <span class="title-eyebrow">SYSTEM UPGRADE AVAILABLE</span>
+          <h2>等级提升！选择一项强化</h2>
+          <p class="upgrade-hint">点击卡片或按键盘 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 选择 · 按 <kbd>E</kbd> 刷新选项</p>
+        </div>
+        <div id="upgrade-cards" class="upgrade-cards"></div>
+        <div class="upgrade-footer">
+          <button id="btn-reroll" class="secondary-btn reroll-btn">🎲 免费刷新选项 (1/1)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="panel pause-panel">
+        <div class="title-eyebrow">SIMULATION PAUSED</div>
+        <h2>系统已暂停</h2>
+        <div id="pause-stats" class="summary-grid"></div>
+        <div class="modal-actions">
+          <button id="btn-resume" class="primary-btn">继续战斗</button>
+          <button id="btn-restart-pause" class="secondary-btn">重新开始</button>
+          <button id="btn-menu-pause" class="secondary-btn">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="panel gameover-panel">
+        <div class="title-eyebrow danger">CONNECTION TERMINATED</div>
+        <h2 id="gameover-title">核心过载 · 战败</h2>
+        <div id="new-record-tag" class="new-record-tag hidden">★ 刷新历史最高分 ★</div>
+        <div id="gameover-stats" class="summary-grid"></div>
+        <div id="gameover-weapons" class="summary-weapons"></div>
+        <div class="modal-actions">
+          <button id="btn-restart" class="primary-btn">再来一局</button>
+          <button id="btn-menu" class="secondary-btn">返回主菜单</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in dependency order so file:// double-click works seamlessly -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/entities.js"></script>
+  <script defer src="js/weapons.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
